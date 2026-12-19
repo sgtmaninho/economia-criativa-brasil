@@ -5,3 +5,4 @@ db/obec.db
 .streamlit/secrets.toml
 .env
 data/raw/cache_sidra/
+db/.assinatura

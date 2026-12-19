@@ -1,6 +1,7 @@
 """Funções compartilhadas do painel BDNEC – dados oficiais IBGE."""
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 import subprocess
@@ -24,9 +25,23 @@ ANO_QUEBRA = 2022
 
 
 # ----------------------------------------------------------------- acesso a dados
+def _assinatura_entradas() -> str:
+    """Hash do esquema, do script de carga e dos dados de entrada: muda quando algo precisa ser reconstruído."""
+    h = hashlib.sha256()
+    arquivos = [RAIZ / "db/schema.sql", RAIZ / "etl/build_db.py", *sorted((RAIZ / "data/processed").glob("*.csv")),
+                *sorted((RAIZ / "data/raw").glob("*.csv"))]
+    for a in arquivos:
+        h.update(a.name.encode())
+        h.update(a.read_bytes())
+    return h.hexdigest()
+
+
 def garantir_banco():
-    if not DB.exists():
+    marca = RAIZ / "db" / ".assinatura"
+    assinatura = _assinatura_entradas()
+    if not DB.exists() or not marca.exists() or marca.read_text() != assinatura:
         subprocess.run([sys.executable, str(RAIZ / "etl" / "build_db.py")], check=True)
+        marca.write_text(assinatura)
 
 
 @st.cache_data(show_spinner="Consultando o banco…")
