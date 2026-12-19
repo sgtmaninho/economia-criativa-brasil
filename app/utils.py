@@ -31,8 +31,8 @@ def _assinatura_entradas() -> str:
     arquivos = [RAIZ / "db/schema.sql", RAIZ / "etl/build_db.py", *sorted((RAIZ / "data/processed").glob("*.csv")),
                 *sorted((RAIZ / "data/raw").glob("*.csv"))]
     for a in arquivos:
-        h.update(a.name.encode())
-        h.update(a.read_bytes())
+        st_ = a.stat()
+        h.update(f"{a.name}|{st_.st_size}|{st_.st_mtime_ns}".encode())
     return h.hexdigest()
 
 
@@ -45,10 +45,14 @@ def garantir_banco():
 
 
 @st.cache_data(show_spinner="Consultando o banco…")
-def consultar(sql: str, params: tuple = ()) -> pd.DataFrame:
-    garantir_banco()
+def _consultar(sql: str, params: tuple, assinatura: str) -> pd.DataFrame:  # noqa: ARG001 – assinatura invalida o cache
     with sqlite3.connect(f"file:{DB}?mode=ro", uri=True) as con:
         return pd.read_sql_query(sql, con, params=params)
+
+
+def consultar(sql: str, params: tuple = ()) -> pd.DataFrame:
+    garantir_banco()
+    return _consultar(sql, params, (RAIZ / "db" / ".assinatura").read_text())
 
 
 @st.cache_data
@@ -56,12 +60,10 @@ def geojson_uf() -> dict:
     return json.loads(GEO_UF.read_text(encoding="utf-8"))
 
 
-@st.cache_data
 def criativa(nivel: str) -> pd.DataFrame:
     return consultar(f"SELECT * FROM vw_criativa_{nivel}")
 
 
-@st.cache_data
 def economia(nivel: str) -> pd.DataFrame:
     df = consultar(f"SELECT * FROM fato_economia_{nivel}")
     if nivel == "uf":
@@ -73,7 +75,6 @@ def economia(nivel: str) -> pd.DataFrame:
     return df
 
 
-@st.cache_data
 def anos_meta() -> pd.DataFrame:
     return consultar("SELECT * FROM dim_ano ORDER BY ano")
 
