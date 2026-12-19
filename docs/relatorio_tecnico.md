@@ -1,4 +1,4 @@
-# Relatório Técnico das Bases de Dados – BDNEC v2.0.0
+# Relatório Técnico das Bases de Dados – BDNEC v2.1.0
 
 **19/12/2026**
 
@@ -15,6 +15,7 @@ Documentar as fontes do Banco de Dados Nacional sobre Economia Criativa, avaliar
 | PIB dos Municípios | IBGE | 5938 | PIB a preços correntes (37) | Município | 2019–2023 |
 | Estimativas de População | IBGE | 6579 | População residente estimada (9324) | Município | 2019–2021, 2024 |
 | Censo Demográfico 2022 | IBGE | 4709 | População residente (93) | Município | 2022 (repetido em 2023) |
+| IPCA | IBGE | 1737 | Número-índice (2266), média anual | Brasil | 2019–2024 |
 | Divisão Territorial Brasileira e CNAE 2.0 | IBGE/CONCLA | – | Códigos e descrições | – | Vigentes |
 
 A extração é automatizada pela API SIDRA (`etl/extrair_ibge.py`), com consultas por UF e ano para respeitar o limite de 100 mil valores por requisição, cache local e tratamento das convenções do IBGE ("-" = zero, "X" = sigilo).
@@ -37,7 +38,7 @@ A extração é automatizada pela API SIDRA (`etl/extrair_ibge.py`), com consult
 3. **Atividade principal:** cada unidade é classificada por uma única CNAE. Profissionais criativos em empresas de outros setores ficam de fora.
 4. **Sigilo estatístico:** limita análises municipais finas, sobretudo em municípios pequenos.
 5. **Salário médio estimado:** usa o pessoal assalariado em 31/12 como aproximação do assalariado médio.
-6. **Valores nominais:** salários e PIB não são deflacionados.
+6. **Deflator único:** valores reais usam o IPCA médio anual; não há deflator específico do setor criativo.
 7. **Taxonomia em validação:** proposta v1, a validar com o SNIIC.
 
 ## 5. Possibilidades de uso
@@ -52,5 +53,5 @@ A extração é automatizada pela API SIDRA (`etl/extrair_ibge.py`), com consult
 1. Validar a taxonomia com o SNIIC.
 2. Integrar a RAIS (gênero, escolaridade, ocupações CBO) via Base dos Dados.
 3. Integrar organizações criativas (Rede Cultura Viva, Mapas Culturais, Mapa das OSCs).
-4. Deflacionar salários (IPCA) e incluir o PIB de 2024 quando divulgado.
+4. Incluir o PIB de 2024 quando divulgado (a atualização automática cuida disso).
 5. Migrar para PostgreSQL no ambiente institucional.

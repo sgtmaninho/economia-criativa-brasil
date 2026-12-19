@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 
-from utils import (ANO_QUEBRA, COR_AREA, PALETA, br, cabecalho, cagr, consultar, criativa, economia, estilo,
+from utils import (rotulo_rs, ANO_QUEBRA, COR_AREA, PALETA, br, cabecalho, cagr, consultar, criativa, economia, estilo,
                    filtrar, filtros_laterais, indicadores, marca_quebra, nota)
 
 cabecalho("Setores Criativos", "Desempenho econômico por área, segmento e atividade (CNAE 2.0)")
@@ -25,7 +25,7 @@ with d:
     st.subheader(f"Tamanho × salário médio ({ano})")
     f = px.scatter(atual, x="pessoal_ocupado", y="salario_medio", size="salarios_mil_rs", color="area",
                    hover_name="segmento", color_discrete_map=COR_AREA, size_max=60, log_x=True,
-                   labels={"pessoal_ocupado": "Pessoal ocupado (escala log)", "salario_medio": "Salário médio mensal (R$)",
+                   labels={"pessoal_ocupado": "Pessoal ocupado (escala log)", "salario_medio": f"Salário médio mensal ({rotulo_rs()})",
                            "area": "", "salarios_mil_rs": "Massa salarial (R$ mil)"})
     f.add_hline(y=atual.salario_medio_economia.iloc[0], line_dash="dash", line_color="#7F8C8D",
                 annotation_text="média da economia", annotation_position="bottom right")

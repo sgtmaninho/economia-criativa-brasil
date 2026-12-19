@@ -16,7 +16,7 @@ import pandas as pd
 
 RAIZ = Path(__file__).resolve().parents[1]
 RAW, PROC, DB = RAIZ / "data/raw", RAIZ / "data/processed", RAIZ / "db"
-VERSAO_ESQUEMA = "2.0.0"
+VERSAO_ESQUEMA = "2.1.0"
 VARS = ["unidades_locais", "pessoal_ocupado", "pessoal_assalariado", "salarios_mil_rs"]
 F_CEMPRE = "IBGE – Cadastro Central de Empresas (CEMPRE), tabelas 6450 e 9528"
 
@@ -46,15 +46,18 @@ def main():
     mun = pd.read_csv(RAW / "municipios.csv").rename(columns={"nome": "nome_municipio"})
     gravar(con, mun[["codigo_ibge", "nome_municipio", "codigo_uf", "capital", "latitude", "longitude"]], "dim_municipio", "IBGE – Divisão Territorial Brasileira")
     tax = pd.read_csv(RAW / "taxonomia_cnae_setores_criativos.csv")
-    gravar(con, tax[["id_segmento", "segmento", "area"]].drop_duplicates(), "dim_segmento_criativo", "Taxonomia OBEC v1", "derivado")
-    gravar(con, tax[["cnae_classe", "descricao_cnae", "id_segmento", "tipo_vinculo"]], "dim_cnae_criativa", "IBGE/CONCLA – CNAE 2.0 + Taxonomia OBEC v1")
+    gravar(con, tax[["id_segmento", "segmento", "area"]].drop_duplicates(), "dim_segmento_criativo", "Taxonomia BDNEC v1", "derivado")
+    gravar(con, tax[["cnae_classe", "descricao_cnae", "id_segmento", "tipo_vinculo"]], "dim_cnae_criativa", "IBGE/CONCLA – CNAE 2.0 + Taxonomia BDNEC v1")
 
     cri_mun = pd.read_csv(PROC / "cempre_criativa.csv")
     anos = sorted(cri_mun.ano.unique())
     dim_ano = pd.DataFrame({"ano": anos})
     dim_ano["serie_cempre"] = dim_ano.ano.map(lambda a: "Tab. 6450 (até 2021)" if a <= 2021 else "Tab. 9528 (2022 em diante)")
     dim_ano["nota"] = dim_ano.ano.map(lambda a: "Quebra de série: nova metodologia do CEMPRE a partir de 2022" if a == 2022 else None)
-    gravar(con, dim_ano, "dim_ano", "IBGE – metadados CEMPRE", "derivado")
+    ipca = pd.read_csv(PROC / "ipca.csv")[["ano", "ipca_indice_medio"]]
+    dim_ano = dim_ano.merge(ipca, on="ano", how="left")
+    dim_ano["fator_real"] = dim_ano.ipca_indice_medio.iloc[-1] / dim_ano.ipca_indice_medio
+    gravar(con, dim_ano, "dim_ano", "IBGE – metadados CEMPRE · IPCA (tab. 1737)", "derivado")
 
     # ---------------- fatos criativos
     gravar(con, cri_mun[["ano", "codigo_ibge", "cnae_classe", *VARS, "sigilo"]].astype({"sigilo": int}),

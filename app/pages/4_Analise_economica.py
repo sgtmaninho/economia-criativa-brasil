@@ -3,14 +3,14 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from utils import (COR_AREA, br, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, indicadores,
+from utils import (rotulo_rs, ANO_QUEBRA, COR_AREA, br, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, indicadores,
                    marca_quebra, nota, pct)
 
 cabecalho("Análise Econômica", "Concentração, desenvolvimento regional, salários e estrutura produtiva")
 ano, areas, nucleo = filtros_laterais()
 
-t1, t2, t3, t4 = st.tabs(["Concentração territorial", "Desenvolvimento e economia criativa",
-                          "Salários", "Estrutura produtiva"])
+t1, t5, t2, t3, t4 = st.tabs(["Concentração territorial", "Shift-share (dinâmica regional)",
+                              "Desenvolvimento e economia criativa", "Salários", "Estrutura produtiva"])
 
 # ------------------------------------------------------------ 1. Concentração
 with t1:
@@ -107,10 +107,10 @@ with t3:
     nota("Salário médio mensal estimado = salários e outras remunerações ÷ (pessoal assalariado × 13).")
     seg = indicadores(filtrar(criativa("brasil"), areas, nucleo), economia("brasil"), ["ano", "area", "segmento"])
     f = px.line(seg, x="ano", y="salario_medio", color="segmento", markers=True,
-                labels={"salario_medio": "Salário médio mensal nominal (R$)", "ano": "", "segmento": ""})
+                labels={"salario_medio": f"Salário médio mensal ({rotulo_rs()})", "ano": "", "segmento": ""})
     f.update_xaxes(dtick=1)
     st.plotly_chart(marca_quebra(estilo(f, 460)), width="stretch")
-    nota("Valores nominais, sem correção pela inflação.")
+    nota(f"Valores em {rotulo_rs()}.")
 
 # ------------------------------------------------------------ 4. Estrutura
 with t4:
@@ -128,3 +128,64 @@ with t4:
                    color_discrete_map=COR_AREA, labels={"porte_medio": "Pessoal ocupado por unidade local", "segmento": "", "area": ""})
         st.plotly_chart(estilo(f, 460), width="stretch")
         nota("Porte médio dos empreendimentos de cada segmento.")
+
+# ------------------------------------------------------------ 5. Shift-share
+with t5:
+    st.markdown("A análise **shift-share** decompõe a variação do emprego criativo de cada UF em três efeitos: "
+                "**nacional** (quanto teria crescido acompanhando o emprego total do país), **estrutural** "
+                "(vantagem ou desvantagem por concentrar segmentos que crescem mais ou menos no Brasil) e "
+                "**regional/competitivo** (desempenho próprio da UF em cada segmento, além do esperado).")
+    anos_all = sorted(criativa("brasil").ano.unique())
+    ult = anos_all[-1]
+    opcoes = {f"{ANO_QUEBRA}–{ult} (série atual)": (ANO_QUEBRA, ult), "2019–2021 (série anterior)": (2019, 2021)}
+    per = st.radio("Período", list(opcoes), horizontal=True)
+    a0, a1 = opcoes[per]
+    base = filtrar(criativa("uf"), areas, nucleo)
+    base = base[base.ano.isin([a0, a1])].groupby(["ano", "sigla_uf", "nome_uf", "segmento"]).pessoal_ocupado.sum().unstack("ano").fillna(0)
+    base.columns = ["e0", "e1"]
+    base = base.reset_index()
+    nac_tot = economia("brasil").set_index("ano").pessoal_ocupado
+    G = nac_tot[a1] / nac_tot[a0] - 1                                      # emprego total do Brasil
+    seg_br = base.groupby("segmento")[["e0", "e1"]].sum()
+    Gi = (seg_br.e1 / seg_br.e0 - 1).rename("Gi")                          # crescimento nacional do segmento
+    base = base.merge(Gi, left_on="segmento", right_index=True)
+    base["gir"] = np.where(base.e0 > 0, base.e1 / base.e0.where(base.e0 > 0) - 1, 0)
+    base["nacional"] = base.e0 * G
+    base["estrutural"] = base.e0 * (base.Gi - G)
+    base["regional"] = base.e0 * (base.gir - base.Gi)
+    # unidades novas (e0 = 0) entram integralmente no efeito regional
+    base.loc[base.e0 == 0, "regional"] = base.loc[base.e0 == 0, "e1"]
+    ss = base.groupby(["sigla_uf", "nome_uf"])[["e0", "e1", "nacional", "estrutural", "regional"]].sum().reset_index()
+    ss["variacao"] = ss.e1 - ss.e0
+    for c in ["nacional", "estrutural", "regional", "variacao"]:
+        ss[f"{c}_pct"] = 100 * ss[c] / ss.e0
+    ss = ss.sort_values("regional_pct")
+    k = st.columns(3)
+    k[0].metric("Crescimento do emprego total (Brasil)", pct(100 * G, 1, True))
+    k[1].metric("Crescimento do emprego criativo (Brasil)", pct(100 * (ss.e1.sum() / ss.e0.sum() - 1), 1, True))
+    melhor = ss.iloc[-1]
+    k[2].metric("Maior efeito competitivo", melhor.nome_uf, pct(melhor.regional_pct, 1, True) + " do emprego inicial")
+    longo = ss.melt(id_vars=["nome_uf"], value_vars=["nacional_pct", "estrutural_pct", "regional_pct"],
+                    var_name="efeito", value_name="valor")
+    longo["efeito"] = longo.efeito.map({"nacional_pct": "Nacional", "estrutural_pct": "Estrutural", "regional_pct": "Regional/competitivo"})
+    f = px.bar(longo, x="valor", y="nome_uf", color="efeito", orientation="h", barmode="relative",
+               color_discrete_map={"Nacional": "#AAB7B8", "Estrutural": "#D4AC0D", "Regional/competitivo": "#117A65"},
+               labels={"valor": f"Contribuição para a variação do emprego criativo {a0}–{a1} (% do emprego em {a0})", "nome_uf": ""})
+    f.add_scatter(x=ss.variacao_pct, y=ss.nome_uf, mode="markers", marker=dict(symbol="diamond", size=9, color="#2C3E50"),
+                  name="Variação total")
+    f.update_yaxes(categoryorder="array", categoryarray=ss.nome_uf.tolist())
+    st.plotly_chart(estilo(f, 760), width="stretch")
+    st.markdown(f"<div class='insight'>Ordenado pelo efeito <b>regional/competitivo</b>: UFs no topo ganharam emprego criativo "
+                f"acima do que sua estrutura setorial e o crescimento nacional explicariam. "
+                f"<b>{melhor.nome_uf}</b> lidera; <b>{ss.iloc[0].nome_uf}</b> tem o pior desempenho relativo.</div>",
+                unsafe_allow_html=True)
+    tab = ss.sort_values("regional", ascending=False)[["nome_uf", "e0", "e1", "variacao", "nacional", "estrutural", "regional"]]
+    st.dataframe(tab, hide_index=True, width="stretch", height=380, column_config={
+        "nome_uf": "UF", "e0": st.column_config.NumberColumn(f"Emprego {a0}", format="localized"),
+        "e1": st.column_config.NumberColumn(f"Emprego {a1}", format="localized"),
+        "variacao": st.column_config.NumberColumn("Variação", format="localized"),
+        "nacional": st.column_config.NumberColumn("Efeito nacional", format="localized"),
+        "estrutural": st.column_config.NumberColumn("Efeito estrutural", format="localized"),
+        "regional": st.column_config.NumberColumn("Efeito regional", format="localized")})
+    nota("Fonte: IBGE – CEMPRE. Setores = 13 segmentos criativos; crescimento nacional de referência = emprego total do Brasil. "
+         "Valores de UF sob sigilo tratados como zero.")

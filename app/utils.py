@@ -1,4 +1,4 @@
-"""Funções compartilhadas do painel BDNEC/OBEC – dados oficiais IBGE."""
+"""Funções compartilhadas do painel BDNEC – dados oficiais IBGE."""
 from __future__ import annotations
 
 import json
@@ -18,7 +18,7 @@ GEO_UF = RAIZ / "data" / "geo" / "brazil-states.geojson"
 COR_AREA = {"Consumo": "#1B4F72", "Cultura": "#C0392B", "Mídias": "#D4AC0D", "Tecnologia": "#117A65"}
 PALETA = ["#1B4F72", "#C0392B", "#D4AC0D", "#117A65", "#7D3C98", "#CA6F1E",
           "#2E86C1", "#5D6D7E", "#A93226", "#196F3D", "#6C3483", "#B9770E", "#148F77"]
-FONTE = "Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Elaboração: OBEC/MinC."
+FONTE = "Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Elaboração: Edvaldo Maninho."
 VARS = ["unidades_locais", "pessoal_ocupado", "pessoal_assalariado", "salarios_mil_rs"]
 ANO_QUEBRA = 2022
 
@@ -58,6 +58,34 @@ def economia(nivel: str) -> pd.DataFrame:
     return df
 
 
+@st.cache_data
+def anos_meta() -> pd.DataFrame:
+    return consultar("SELECT * FROM dim_ano ORDER BY ano")
+
+
+def ano_base() -> int:
+    return int(anos_meta().ano.max())
+
+
+def em_reais() -> bool:
+    return st.session_state.get("valores_reais", True)
+
+
+def rotulo_rs() -> str:
+    return f"R$ de {ano_base()}" if em_reais() else "R$ correntes"
+
+
+def aplicar_real(df: pd.DataFrame) -> pd.DataFrame:
+    """Converte colunas monetárias para R$ do último ano (IPCA médio anual), se a opção estiver ativa."""
+    if not em_reais() or "ano" not in df.columns:
+        return df
+    fator = df.ano.map(anos_meta().set_index("ano").fator_real)
+    df = df.copy()
+    for c in [c for c in df.columns if c.startswith(("salarios_mil_rs", "pib_mil_rs"))]:
+        df[c] = df[c] * fator
+    return df
+
+
 def filtrar(df: pd.DataFrame, areas: list[str] | None = None, nucleo: bool = False) -> pd.DataFrame:
     if areas:
         df = df[df.area.isin(areas)]
@@ -68,6 +96,7 @@ def filtrar(df: pd.DataFrame, areas: list[str] | None = None, nucleo: bool = Fal
 
 def indicadores(cri: pd.DataFrame, eco: pd.DataFrame, chaves: list[str]) -> pd.DataFrame:
     """Agrega fatos criativos por `chaves` e calcula indicadores econômicos contra a economia total."""
+    cri, eco = aplicar_real(cri), aplicar_real(eco)
     g = cri.groupby(chaves, as_index=False)[VARS].sum(min_count=1)
     eco_cols = [c for c in chaves if c in eco.columns]
     e = eco[eco_cols + VARS + ["pib_mil_rs", "populacao"]].rename(columns={v: f"{v}_total" for v in VARS})
@@ -132,6 +161,8 @@ def cabecalho(titulo: str, subtitulo: str = ""):
 
 
 def nota(texto: str = FONTE):
+    if texto == FONTE:
+        texto += (f" Valores monetários em {rotulo_rs()}" + (" (IPCA)." if em_reais() else "."))
     st.markdown(f"<div class='nota'>{texto}</div>", unsafe_allow_html=True)
 
 
@@ -144,8 +175,10 @@ def filtros_laterais(com_ano: bool = True):
         areas = st.multiselect("Áreas criativas", areas_all, placeholder="Todas")
         nucleo = st.toggle("Somente atividades nucleares", value=False,
                            help="Exclui atividades relacionadas (ex.: confecção, calçados, joalheria, pesquisa de mercado).")
+        st.toggle(f"Valores em R$ de {anos[-1]} (IPCA)", value=True, key="valores_reais",
+                  help="Corrige salários e PIB pela inflação (IPCA médio anual). Desligado: valores nominais.")
         st.divider()
-        st.caption("**BDNEC · OBEC/MinC**\n\nDados oficiais: IBGE – CEMPRE, PIB dos Municípios e Estimativas de População.")
+        st.caption("**Economia Criativa no Brasil**\n\nProjeto independente · dados oficiais: IBGE – CEMPRE, PIB dos Municípios e Estimativas de População.")
     return ano, areas, nucleo
 
 

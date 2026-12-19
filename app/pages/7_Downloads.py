@@ -2,7 +2,7 @@ import streamlit as st
 
 from utils import DB, RAIZ, cabecalho, consultar
 
-cabecalho("Downloads e Insumos Estatísticos", "Tabelas prontas para pesquisas do OBEC, IMTC, relatórios, publicações e formação")
+cabecalho("Downloads e Insumos Estatísticos", "Tabelas prontas para pesquisas, relatórios, publicações e formação")
 
 st.markdown("Arquivos em **CSV (UTF-8 com BOM, separador `;`, decimal `,`)** — abrem direto no Excel em português.")
 

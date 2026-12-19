@@ -1,0 +1,49 @@
+import streamlit as st
+
+from utils import anos_meta, cabecalho, consultar
+
+cabecalho("Sobre o projeto", "Autoria, propósito, como citar e como contribuir")
+
+versao = consultar("SELECT versao_esquema FROM meta_carga ORDER BY id_carga DESC LIMIT 1").versao_esquema.iloc[0]
+anos = anos_meta().ano
+ini, fim = int(anos.min()), int(anos.max())
+
+e, d = st.columns([3, 2])
+with e:
+    st.markdown(f"""
+### Propósito
+Reunir, em uma base aberta, documentada e reprodutível, os principais indicadores econômicos da **economia criativa
+no Brasil**: empreendimentos, emprego, salários e especialização produtiva, por segmento criativo, Unidade da
+Federação e município, de {ini} a {fim}.
+
+O projeto busca apoiar pesquisadores, gestores públicos, estudantes e agentes culturais com dados oficiais
+tratados com rigor metodológico (quebra de série, sigilo estatístico, valores reais) e prontos para uso.
+
+### Autoria
+**Edvaldo Pinto Maninho Júnior**, tecnólogo em Gestão de TI com especialização na área, concluindo
+Tecnologia em Sistemas para Internet (IFB). Projeto independente, sem vínculo institucional com os órgãos
+produtores dos dados.
+
+### Dados
+Todos os números vêm de fontes oficiais e públicas do **IBGE**: Cadastro Central de Empresas (CEMPRE),
+PIB dos Municípios, Estimativas de População, Censo 2022 e IPCA. A seleção de atividades criativas segue a
+taxonomia BDNEC v1 (36 classes CNAE 2.0), descrita em *Metodologia e qualidade*.
+""")
+with d:
+    st.markdown("### Como citar")
+    st.code(f"MANINHO JÚNIOR, Edvaldo Pinto. Economia Criativa no Brasil: banco de dados e painel analítico "
+            f"(versão {versao}). Brasília, 2026. Dados: IBGE – CEMPRE {ini}–{fim}. Disponível em: "
+            f"https://economia-criativa-brasil.streamlit.app. Acesso em: dd mmm. aaaa.", language=None, wrap_lines=True)
+    st.markdown("**BibTeX**")
+    st.code(f"""@misc{{maninho2026economiacriativa,
+  author = {{Maninho J{{\\'u}}nior, Edvaldo Pinto}},
+  title  = {{Economia Criativa no Brasil: banco de dados e painel analítico}},
+  year   = {{2026}},
+  note   = {{Versão {versao}. Dados: IBGE -- CEMPRE {ini}--{fim}}},
+  url    = {{https://github.com/sgtmaninho/economia-criativa-brasil}}
+}}""", language="bibtex")
+    st.markdown("### Licença")
+    st.markdown("Código sob **MIT**. Dados tratados e documentação sob **CC BY 4.0**: uso livre, com citação da fonte.")
+    st.markdown("### Código-fonte e contribuições")
+    st.markdown("[github.com/sgtmaninho/economia-criativa-brasil](https://github.com/sgtmaninho/economia-criativa-brasil)  \n"
+                "Sugestões e correções: abra uma *issue* no repositório.")

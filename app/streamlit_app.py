@@ -1,7 +1,7 @@
-"""Ponto de entrada do painel BDNEC/OBEC.  Execute: streamlit run app/streamlit_app.py"""
+"""Ponto de entrada do painel BDNEC.  Execute: streamlit run app/streamlit_app.py"""
 import streamlit as st
 
-st.set_page_config(page_title="Economia Criativa · OBEC/MinC", page_icon="🎭", layout="wide")
+st.set_page_config(page_title="Economia Criativa no Brasil", page_icon="🎭", layout="wide")
 
 paginas = {
     "Painel": [
@@ -15,6 +15,7 @@ paginas = {
         st.Page("pages/5_Dicionario_de_dados.py", title="Dicionário de dados", icon="📖"),
         st.Page("pages/6_Metadados_e_qualidade.py", title="Metodologia e qualidade", icon="✅"),
         st.Page("pages/7_Downloads.py", title="Downloads e insumos", icon="⬇️"),
+        st.Page("pages/8_Sobre.py", title="Sobre e como citar", icon="ℹ️"),
     ],
 }
 st.navigation(paginas).run()

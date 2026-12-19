@@ -1,0 +1,57 @@
+name: Atualizar dados do IBGE
+
+on:
+  schedule:
+    - cron: "17 9 5 * *"      # todo dia 5, 06:17 (Brasília)
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: "Baixar tudo mesmo sem ano novo"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest
+
+      - name: Verificar se há ano novo no IBGE
+        id: check
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import sys; sys.path.insert(0, "etl")
+          import pandas as pd, extrair_ibge as e
+          atual = int(pd.read_csv("data/processed/cempre_brasil.csv").ano.max())
+          ibge = e.ultimo_ano_cempre()
+          print(f"novo={'true' if ibge > atual else 'false'}")
+          print(f"ano={ibge}")
+          PY
+
+      - name: Extrair dados oficiais
+        if: steps.check.outputs.novo == 'true' || inputs.forcar
+        run: python etl/extrair_ibge.py --anos 2019-auto
+
+      - name: Construir banco e testar
+        if: steps.check.outputs.novo == 'true' || inputs.forcar
+        run: |
+          python etl/build_db.py
+          pytest -q
+
+      - name: Publicar
+        if: steps.check.outputs.novo == 'true' || inputs.forcar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed
+          git diff --cached --quiet && { echo "Sem mudanças."; exit 0; }
+          git commit -m "Atualização automática dos dados do IBGE (CEMPRE até ${{ steps.check.outputs.ano }})"
+          git push

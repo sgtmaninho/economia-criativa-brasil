@@ -1,9 +1,9 @@
 -- =====================================================================
 -- Banco de Dados Nacional sobre Economia Criativa (BDNEC)
 -- Esquema relacional (modelo estrela) – SQLite / compatível com PostgreSQL
--- Versão do esquema: 2.0.0
+-- Versão do esquema: 2.1.0
 -- Fontes: IBGE – CEMPRE (tab. 6450 e 9528), PIB dos Municípios (tab. 5938),
---         Estimativas de População (tab. 6579) e Censo 2022 (tab. 4709)
+--         Estimativas de População (tab. 6579), Censo 2022 (tab. 4709), IPCA (tab. 1737)
 -- =====================================================================
 PRAGMA foreign_keys = ON;
 
@@ -42,7 +42,9 @@ CREATE TABLE IF NOT EXISTS dim_cnae_criativa (
 CREATE TABLE IF NOT EXISTS dim_ano (
     ano          INTEGER PRIMARY KEY,
     serie_cempre TEXT NOT NULL,            -- 'Tab. 6450 (até 2021)' | 'Tab. 9528 (2022+)'
-    nota         TEXT
+    nota         TEXT,
+    ipca_indice_medio REAL,                -- média anual do IPCA número-índice (dez/1993 = 100)
+    fator_real   REAL                      -- multiplica valores nominais do ano para R$ do último ano
 );
 
 -- --------------------------------------------- FATOS – ECONOMIA CRIATIVA (CEMPRE)

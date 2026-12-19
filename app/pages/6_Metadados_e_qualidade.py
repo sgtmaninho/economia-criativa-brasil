@@ -13,7 +13,7 @@ t1, t2, t3, t4 = st.tabs(["Metodologia", "Fontes", "Qualidade", "Histórico de c
 with t1:
     st.markdown("""
 #### Recorte da economia criativa
-A economia criativa é medida pelas **36 classes CNAE 2.0** da taxonomia OBEC v1, agrupadas em **13 segmentos** e
+A economia criativa é medida pelas **36 classes CNAE 2.0** da taxonomia BDNEC v1, agrupadas em **13 segmentos** e
 **4 áreas** (Consumo, Cultura, Mídias e Tecnologia). Cada classe é marcada como *nuclear* (finalidade criativa principal)
 ou *relacionada* (dependente de insumo criativo, como confecção e calçados). Os indicadores podem ser calculados com ou
 sem as relacionadas.
@@ -29,6 +29,13 @@ sem as relacionadas.
 | Índice Herfindahl-Hirschman | Σ (participação de cada UF)² × 10.000 |
 | Gini locacional | área entre a curva de Lorenz (municípios por ocupados per capita) e a diagonal |
 | Crescimento médio anual | (valor final ÷ valor inicial)^(1/anos) − 1, sempre dentro da mesma série |
+| Shift-share – efeito nacional | E₀ᵢᵣ × G (G = crescimento do emprego total do Brasil) |
+| Shift-share – efeito estrutural | E₀ᵢᵣ × (Gᵢ − G) (Gᵢ = crescimento nacional do segmento i) |
+| Shift-share – efeito regional | E₀ᵢᵣ × (gᵢᵣ − Gᵢ) (gᵢᵣ = crescimento do segmento i na UF r) |
+
+#### Valores reais
+Salários e PIB podem ser exibidos em **R$ do último ano da série**, corrigidos pela média anual do IPCA número-índice
+(IBGE, tabela 1737). A média anual é usada porque salários e PIB são fluxos acumulados ao longo do ano.
 
 #### Quebra de série em 2022
 O IBGE passou a divulgar o CEMPRE em nova tabela (9528) a partir de 2022, com mudança de cobertura do cadastro.
@@ -71,7 +78,7 @@ with t3:
 - **Cobertura:** o CEMPRE cobre empresas e organizações com CNPJ; trabalho informal e autônomo sem CNPJ fica de fora.
 - **Atividade principal:** cada unidade entra pela CNAE principal; profissionais criativos em empresas de outros setores não são captados (recorte por ocupação – CBO – previsto na fase 2).
 - **Taxonomia em validação:** a lista de CNAEs é proposta v1 e pode mudar após validação com o SNIIC.
-- **Valores nominais:** salários e PIB não estão deflacionados.
+- **Deflator único:** o IPCA mede a inflação ao consumidor; não há deflator setorial específico para a economia criativa.
 - **População 2022–2023:** usa o Censo 2022, que difere das estimativas anteriores.
 """)
 

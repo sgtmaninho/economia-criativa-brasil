@@ -11,16 +11,18 @@ dim_municipio,codigo_uf,INTEGER,sim,FK→dim_uf,UF do município,53,IBGE – DTB
 dim_municipio,capital,INTEGER,sim,,Indica capital,0 = não; 1 = sim,IBGE,
 dim_municipio,latitude,REAL,não,,Latitude da sede,"-15,7795",IBGE,
 dim_municipio,longitude,REAL,não,,Longitude da sede,"-47,9297",IBGE,
-dim_segmento_criativo,id_segmento,TEXT,sim,PK,Código do segmento,AUD,Taxonomia OBEC v1,Setor cultural/criativo
-dim_segmento_criativo,segmento,TEXT,sim,,Nome do segmento,Audiovisual,Taxonomia OBEC v1,Setor cultural/criativo
-dim_segmento_criativo,area,TEXT,sim,,Grande área,Consumo | Cultura | Mídias | Tecnologia,Taxonomia OBEC v1,Setor cultural/criativo
+dim_segmento_criativo,id_segmento,TEXT,sim,PK,Código do segmento,AUD,Taxonomia BDNEC v1,Setor cultural/criativo
+dim_segmento_criativo,segmento,TEXT,sim,,Nome do segmento,Audiovisual,Taxonomia BDNEC v1,Setor cultural/criativo
+dim_segmento_criativo,area,TEXT,sim,,Grande área,Consumo | Cultura | Mídias | Tecnologia,Taxonomia BDNEC v1,Setor cultural/criativo
 dim_cnae_criativa,cnae_classe,TEXT,sim,PK,Classe CNAE 2.0 criativa,59.11-1,IBGE/CONCLA,Classificação de atividades
 dim_cnae_criativa,descricao_cnae,TEXT,sim,,Descrição oficial da classe,Atividades de produção cinematográfica...,IBGE/CONCLA,
-dim_cnae_criativa,id_segmento,TEXT,sim,FK→dim_segmento_criativo,Segmento da classe,AUD,Taxonomia OBEC v1,
-dim_cnae_criativa,tipo_vinculo,TEXT,sim,,Pertencimento à economia criativa,nuclear | relacionada,Taxonomia OBEC v1,
+dim_cnae_criativa,id_segmento,TEXT,sim,FK→dim_segmento_criativo,Segmento da classe,AUD,Taxonomia BDNEC v1,
+dim_cnae_criativa,tipo_vinculo,TEXT,sim,,Pertencimento à economia criativa,nuclear | relacionada,Taxonomia BDNEC v1,
 dim_ano,ano,INTEGER,sim,PK,Ano de referência,2024,IBGE,Série histórica
 dim_ano,serie_cempre,TEXT,sim,,Série/tabela do CEMPRE,Tab. 9528 (2022 em diante),IBGE – CEMPRE,
-dim_ano,nota,TEXT,não,,Observação metodológica,Quebra de série...,OBEC,
+dim_ano,nota,TEXT,não,,Observação metodológica,Quebra de série...,Autor,
+dim_ano,ipca_indice_medio,REAL,não,,Média anual do IPCA número-índice (dez/1993 = 100),"6.952,07",IBGE – IPCA (tab. 1737),Deflator
+dim_ano,fator_real,REAL,não,,Converte valores nominais do ano para R$ do último ano da série,"1,33",Derivado do IPCA,Deflator
 fato_criativa_brasil,ano,INTEGER,sim,PK; FK→dim_ano,Ano de referência,2024,IBGE – CEMPRE,Série histórica
 fato_criativa_brasil,cnae_classe,TEXT,sim,PK; FK→dim_cnae_criativa,Classe CNAE criativa,62.01-5,IBGE – CEMPRE,Classificação de atividades
 fato_criativa_brasil,unidades_locais,REAL,não,,Número de unidades locais (empreendimentos),1.234,IBGE – CEMPRE (var. 706),Empreendimentos

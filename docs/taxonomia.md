@@ -1,6 +1,6 @@
-# Taxonomia da Economia Criativa – OBEC v1 (proposta)
+# Taxonomia da Economia Criativa – BDNEC v1 (proposta)
 
-**Status:** proposta para validação pela equipe do OBEC e pela coordenação do SNIIC · 19/12/2026
+**Status:** proposta do autor, aberta a validação por especialistas e pela coordenação do SNIIC · 19/12/2026
 
 ## 1. Estrutura
 
@@ -37,7 +37,7 @@ Os indicadores podem ser calculados com ou sem as atividades relacionadas (filtr
 
 **Pendências para validação:**
 1. Confirmar com o SNIIC a lista oficial de linguagens para fazer a tabela de equivalência segmento ↔ linguagem.
-2. Decidir sobre a inclusão de Biotecnologia (presente em alguns mapeamentos, discutível no escopo do MinC).
+2. Decidir sobre a inclusão de Biotecnologia (presente em alguns mapeamentos, discutível no escopo das políticas culturais).
 3. Avaliar a inclusão de classes de comércio (livrarias, lojas de instrumentos) como "relacionadas".
 4. Fase 2: recorte por ocupação (CBO) para captar profissionais criativos em empresas não criativas.
 

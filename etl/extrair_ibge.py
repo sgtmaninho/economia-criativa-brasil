@@ -143,17 +143,34 @@ def extrair_simples(tabela: int, var: int, anos: list[int], nome_col: str, arqui
     print(f"{arquivo}: {len(df):,} linhas · anos {sorted(df.ano.unique())}".replace(",", "."))
 
 
+def extrair_ipca(anos: list[int]):
+    """IPCA – número-índice mensal (tab. 1737, var. 2266); média anual para deflacionar fluxos anuais."""
+    per = ",".join(f"{a}{m:02d}" for a in anos for m in range(1, 13))
+    dados = baixar(f"{API}/t/1737/n1/all/v/2266/p/{per}/f/c")[1:]
+    df = pd.DataFrame([{"ano": int(d["D3C"][:4]), "mes": int(d["D3C"][4:]), "ipca_indice": float(d["V"])} for d in dados])
+    anual = df.groupby("ano").agg(ipca_indice_medio=("ipca_indice", "mean"), meses=("mes", "count")).reset_index()
+    anual.to_csv(PROC / "ipca.csv", index=False)
+    print(f"ipca.csv: {len(anual)} anos")
+
+
+def ultimo_ano_cempre() -> int:
+    meta = baixar("https://servicodados.ibge.gov.br/api/v3/agregados/9528/metadados")
+    return int(meta["periodicidade"]["fim"]) if isinstance(meta, dict) else 2024
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--anos", default="2019-2024")
+    ap.add_argument("--anos", default="2019-auto", help="ex.: 2019-2024 ou 2019-auto (último ano disponível no IBGE)")
     a = ap.parse_args()
-    ini, fim = map(int, a.anos.split("-"))
+    ini, fim = a.anos.split("-")
+    ini, fim = int(ini), (ultimo_ano_cempre() if fim == "auto" else int(fim))
     anos = list(range(ini, fim + 1))
     PROC.mkdir(parents=True, exist_ok=True)
     if "--so-agregados" not in __import__("sys").argv:
         extrair_cempre(anos)
     extrair_cempre_agregado(anos, "n3", "cempre_uf.csv")
     extrair_cempre_agregado(anos, "n1", "cempre_brasil.csv")
+    extrair_ipca(anos)
     extrair_simples(5938, 37, [x for x in anos if x <= 2023], "pib_mil_rs", "pib_municipal.csv")
     extrair_simples(6579, 9324, [x for x in anos if x not in (2022, 2023)], "populacao", "populacao.csv")
     # 2022: Censo Demográfico (tabela 4709); 2023: sem estimativa oficial → repete o Censo 2022

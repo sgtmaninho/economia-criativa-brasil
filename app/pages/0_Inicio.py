@@ -1,11 +1,11 @@
 import plotly.express as px
 import streamlit as st
 
-from utils import (ANO_QUEBRA, COR_AREA, bilhoes, br, brl, cabecalho, cagr, criativa, economia, estilo,
+from utils import (ANO_QUEBRA, aplicar_real, rotulo_rs, COR_AREA, bilhoes, br, brl, cabecalho, cagr, criativa, economia, estilo,
                    filtrar, filtros_laterais, indicadores, marca_quebra, nota, pct)
 
 cabecalho("Economia Criativa no Brasil",
-          "Banco de Dados Nacional sobre Economia Criativa · Observatório Celso Furtado (OBEC) · Ministério da Cultura")
+          "Banco de Dados Nacional sobre Economia Criativa · projeto independente com dados oficiais do IBGE")
 
 ano, areas, nucleo = filtros_laterais()
 cri = filtrar(criativa("brasil"), areas, nucleo)
@@ -19,7 +19,7 @@ def delta(col, fmt=lambda d: pct(d, 1, True), rel=True):
     if ant is None:
         return None
     d = 100 * (atual[col] / ant[col] - 1) if rel else atual[col] - ant[col]
-    return fmt(d) + " vs. ano anterior" if rel else br(d, 2) + " p.p."
+    return fmt(d) + f" vs. {ano - 1}" if rel else br(d, 2) + " p.p."
 
 
 c1, c2, c3, c4, c5 = st.columns(5)
@@ -28,13 +28,14 @@ c2.metric("% do emprego total", pct(atual.participacao_emprego, 2), delta("parti
 c3.metric("Massa salarial", bilhoes(atual.salarios_mil_rs), delta("salarios_mil_rs"))
 c4.metric("Salário médio", brl(atual.salario_medio, 0), delta("salario_medio"))
 c5.metric("Empreendimentos", br(atual.unidades_locais), delta("unidades_locais"))
+st.caption(f"Valores monetários em {rotulo_rs()}" + (", corrigidos pelo IPCA." if "de" in rotulo_rs() else "."))
 if ano == ANO_QUEBRA:
     st.caption("ℹ️ 2022 inicia nova série do CEMPRE; variações em relação a 2021 não são comparáveis.")
 
 # ---------------------------------------------------------------- leitura automática
 uf = indicadores(filtrar(criativa("uf"), areas, nucleo).query("ano == @ano"),
                  economia("uf").query("ano == @ano"), ["ano", "sigla_uf", "nome_uf"])
-seg = cri[cri.ano == ano].groupby("segmento").agg(po=("pessoal_ocupado", "sum"), sal=("salarios_mil_rs", "sum"),
+seg = aplicar_real(cri[cri.ano == ano]).groupby("segmento").agg(po=("pessoal_ocupado", "sum"), sal=("salarios_mil_rs", "sum"),
                                                   pa=("pessoal_assalariado", "sum"))
 seg["sm"] = 1000 * seg.sal / (seg.pa * 13)
 top_uf = uf.sort_values("pessoal_ocupado", ascending=False)

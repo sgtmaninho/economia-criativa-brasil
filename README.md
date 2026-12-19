@@ -1,6 +1,15 @@
 # Economia Criativa no Brasil – Banco de Dados e Painel Analítico
 
-**Banco de Dados Nacional sobre Economia Criativa (BDNEC)** · dados oficiais do IBGE · 2019–2024
+[![Painel](https://img.shields.io/badge/painel-economia--criativa--brasil.streamlit.app-FF4B4B?logo=streamlit&logoColor=white)](https://economia-criativa-brasil.streamlit.app)
+[![CI](https://github.com/sgtmaninho/economia-criativa-brasil/actions/workflows/ci.yml/badge.svg)](https://github.com/sgtmaninho/economia-criativa-brasil/actions/workflows/ci.yml)
+[![Dados: IBGE](https://img.shields.io/badge/dados-IBGE%20CEMPRE%202019--2024-1B4F72)](https://sidra.ibge.gov.br)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT%20%7C%20CC%20BY%204.0-117A65)](LICENSE)
+
+**Banco de Dados Nacional sobre Economia Criativa (BDNEC)** · projeto independente · dados oficiais do IBGE · 2019–2024
+
+👉 **Acesse o painel:** https://economia-criativa-brasil.streamlit.app
+
+![Panorama](docs/img/panorama.png)
 
 Banco de dados relacional, documentado e versionado sobre a economia criativa brasileira, com painel interativo em Streamlit: indicadores econômicos, mapas, análise territorial e download de insumos estatísticos.
 
@@ -12,10 +21,11 @@ Banco de dados relacional, documentado e versionado sobre a economia criativa br
 | Participação no emprego total | 3,05% |
 | Massa salarial anual | R$ 89,3 bilhões |
 | Salário médio mensal | R$ 5.136 (30% acima da média da economia) |
+| Crescimento real da massa salarial (2023→2024, IPCA) | +2,3% |
 | Empreendimentos (unidades locais) | 564.859 |
 | UF mais especializada | Santa Catarina (quociente locacional 1,83) |
 
-Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Recorte: 36 classes CNAE 2.0 da taxonomia OBEC v1.
+Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Recorte: 36 classes CNAE 2.0 da taxonomia BDNEC v1.
 
 ## Painel
 
@@ -25,10 +35,21 @@ Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Recorte: 36 classes CNAE 
 | Mapa | Coroplético por UF e mapa de municípios: QL, participação, salários, ocupados por mil habitantes |
 | Setores criativos | Emprego, salários e crescimento por segmento e por atividade CNAE |
 | Territórios | Perfil de cada UF e município: especialização (QL), salário relativo, trajetória |
-| Análise econômica | Concentração (HHI, curva de Lorenz, Gini), relação com PIB per capita, salários, estrutura produtiva |
+| Análise econômica | Concentração (HHI, curva de Lorenz, Gini), **shift-share**, relação com PIB per capita, salários, estrutura produtiva |
 | Dicionário de dados | Campos, modelo relacional e esquema SQL |
 | Metodologia e qualidade | Fórmulas, fontes, quebra de série, sigilo estatístico, verificações automáticas |
 | Downloads e insumos | CSVs no padrão brasileiro, banco SQLite e consulta SQL somente leitura |
+| Sobre e como citar | Autoria, citação (ABNT e BibTeX), licença |
+
+Todos os valores monetários podem ser vistos **em R$ do último ano (corrigidos pelo IPCA)** ou em valores correntes.
+
+<table><tr>
+<td><img src="docs/img/shift_share.png" alt="Shift-share"><br><sub>Shift-share: efeitos nacional, estrutural e competitivo por UF</sub></td>
+<td><img src="docs/img/desenvolvimento.png" alt="Desenvolvimento"><br><sub>Economia criativa × PIB per capita dos municípios</sub></td>
+</tr><tr>
+<td><img src="docs/img/setores.png" alt="Setores"><br><sub>Emprego, salários e crescimento por segmento</sub></td>
+<td><img src="docs/img/territorios.png" alt="Territórios"><br><sub>Perfil territorial com quociente locacional</sub></td>
+</tr></table>
 
 ## Fontes (todas oficiais)
 
@@ -37,6 +58,9 @@ Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Recorte: 36 classes CNAE 
 | IBGE – CEMPRE | 6450 (2019–2021), 9528 (2022–2024) | Unidades locais, pessoal ocupado, assalariados e salários por município × CNAE |
 | IBGE – PIB dos Municípios | 5938 | PIB a preços correntes (até 2023) |
 | IBGE – Estimativas de População / Censo 2022 | 6579, 4709 | Indicadores per capita |
+| IBGE – IPCA | 1737 | Deflator (valores reais) |
+
+Os dados são **atualizados automaticamente** todo mês por um GitHub Actions: quando o IBGE publica um novo ano do CEMPRE, o workflow baixa, testa e publica.
 
 ## Como executar
 
@@ -47,7 +71,7 @@ python etl/build_db.py                                 # monta db/obec.db a part
 streamlit run app/streamlit_app.py
 ```
 
-Para atualizar os dados direto do IBGE: `python etl/extrair_ibge.py --anos 2019-2024` e depois `python etl/build_db.py`.
+Para atualizar os dados direto do IBGE: `python etl/extrair_ibge.py --anos 2019-auto` e depois `python etl/build_db.py`.
 
 ### Publicação no Streamlit Community Cloud
 
@@ -73,8 +97,13 @@ tests/               testes de integridade (pytest)
 - **Quebra de série em 2022:** o CEMPRE mudou de tabela e de cobertura; crescimento é calculado dentro de cada série.
 - **Sigilo estatístico:** dados de Brasil e UF vêm das tabelas desses níveis; valores municipais são mínimos.
 - **Cobertura:** o CEMPRE cobre empresas e organizações com CNPJ, ou seja, a economia criativa formal.
-- **Valores nominais:** sem deflação.
+- **Valores reais:** salários e PIB corrigidos pela média anual do IPCA (opção no painel); PIB municipal disponível até 2023.
 
-## Licença
+## Como citar
 
-Código: MIT · Dados e documentação: CC BY 4.0. Autor: Edvaldo Pinto Maninho Júnior.
+> MANINHO JÚNIOR, Edvaldo Pinto. *Economia Criativa no Brasil: banco de dados e painel analítico*. Brasília, 2026. Dados: IBGE – CEMPRE 2019–2024. Disponível em: https://economia-criativa-brasil.streamlit.app.
+
+## Licença e autoria
+
+Código: MIT · Dados tratados e documentação: CC BY 4.0.
+Autor: **Edvaldo Pinto Maninho Júnior**. Projeto independente, sem vínculo institucional com os órgãos produtores dos dados.
