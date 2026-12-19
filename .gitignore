@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+db/obec.db
+.streamlit/secrets.toml
+.env
+data/raw/cache_sidra/

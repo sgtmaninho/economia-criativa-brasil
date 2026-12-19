@@ -1,0 +1,37 @@
+cnae_classe,descricao_cnae,id_segmento,segmento,area,tipo_vinculo
+73.11-4,Agências de publicidade,PUB,Publicidade e Marketing,Consumo,nuclear
+73.12-2,Agenciamento de espaços para publicidade exceto em veículos de comunicação,PUB,Publicidade e Marketing,Consumo,nuclear
+73.19-0,Atividades de publicidade não especificadas anteriormente,PUB,Publicidade e Marketing,Consumo,nuclear
+73.20-3,Pesquisas de mercado e de opinião pública,PUB,Publicidade e Marketing,Consumo,relacionada
+71.11-1,Serviços de arquitetura,ARQ,Arquitetura,Consumo,nuclear
+74.10-2,Design e decoração de interiores,DES,Design,Consumo,nuclear
+14.12-6,Confecção de peças do vestuário exceto roupas íntimas,MOD,Moda,Consumo,relacionada
+15.31-9,Fabricação de calçados de couro,MOD,Moda,Consumo,relacionada
+32.11-6,Lapidação de gemas e fabricação de artefatos de ourivesaria e joalheria,MOD,Moda,Consumo,relacionada
+85.92-9,Ensino de arte e cultura,EXP,Expressões Culturais,Cultura,nuclear
+91.01-5,Atividades de bibliotecas e arquivos,PAT,Patrimônio e Artes,Cultura,nuclear
+91.02-3,Atividades de museus e de exploração de lugares e prédios históricos e atrações similares,PAT,Patrimônio e Artes,Cultura,nuclear
+59.20-1,Atividades de gravação de som e de edição de música,MUS,Música,Cultura,nuclear
+32.20-5,Fabricação de instrumentos musicais,MUS,Música,Cultura,relacionada
+90.01-9,Artes cênicas espetáculos e atividades complementares,CEN,Artes Cênicas,Cultura,nuclear
+90.02-7,Criação artística,CEN,Artes Cênicas,Cultura,nuclear
+90.03-5,Gestão de espaços para artes cênicas espetáculos e outras atividades artísticas,CEN,Artes Cênicas,Cultura,nuclear
+58.11-5,Edição de livros,EDI,Editorial,Mídias,nuclear
+58.12-3,Edição de jornais,EDI,Editorial,Mídias,nuclear
+58.13-1,Edição de revistas,EDI,Editorial,Mídias,nuclear
+58.21-2,Edição integrada à impressão de livros,EDI,Editorial,Mídias,nuclear
+63.91-7,Agências de notícias,EDI,Editorial,Mídias,nuclear
+59.11-1,Atividades de produção cinematográfica de vídeos e de programas de televisão,AUD,Audiovisual,Mídias,nuclear
+59.12-0,Atividades de pós-produção cinematográfica de vídeos e de programas de televisão,AUD,Audiovisual,Mídias,nuclear
+59.13-8,Distribuição cinematográfica de vídeos e de programas de televisão,AUD,Audiovisual,Mídias,nuclear
+59.14-6,Atividades de exibição cinematográfica,AUD,Audiovisual,Mídias,nuclear
+60.10-1,Atividades de rádio,AUD,Audiovisual,Mídias,nuclear
+60.21-7,Atividades de televisão aberta,AUD,Audiovisual,Mídias,nuclear
+60.22-5,Programadoras e atividades relacionadas à televisão por assinatura,AUD,Audiovisual,Mídias,nuclear
+74.20-0,Atividades fotográficas e similares,AUD,Audiovisual,Mídias,nuclear
+62.01-5,Desenvolvimento de programas de computador sob encomenda,TIC,TIC,Tecnologia,nuclear
+62.02-3,Desenvolvimento e licenciamento de programas de computador customizáveis,TIC,TIC,Tecnologia,nuclear
+62.03-1,Desenvolvimento e licenciamento de programas de computador não customizáveis,TIC,TIC,Tecnologia,nuclear
+63.19-4,Portais provedores de conteúdo e outros serviços de informação na internet,TIC,TIC,Tecnologia,nuclear
+72.10-0,Pesquisa e desenvolvimento experimental em ciências físicas e naturais,PED,Pesquisa e Desenvolvimento,Tecnologia,nuclear
+72.20-7,Pesquisa e desenvolvimento experimental em ciências sociais e humanas,PED,Pesquisa e Desenvolvimento,Tecnologia,nuclear

@@ -1,0 +1,85 @@
+tabela,campo,tipo,obrigatorio,chave,descricao,dominio_ou_exemplo,fonte_original,alinhamento_siic
+dim_uf,codigo_uf,INTEGER,sim,PK,Código IBGE da UF,53,IBGE – DTB,Recorte territorial
+dim_uf,sigla_uf,TEXT,sim,UK,Sigla da UF,DF,IBGE – DTB,Recorte territorial
+dim_uf,nome_uf,TEXT,sim,,Nome da UF,Distrito Federal,IBGE – DTB,Recorte territorial
+dim_uf,regiao,TEXT,sim,,Grande região,Norte | Nordeste | Centro-Oeste | Sudeste | Sul,IBGE – DTB,Recorte territorial
+dim_uf,latitude,REAL,não,,Latitude do centróide,"-15,83",IBGE,
+dim_uf,longitude,REAL,não,,Longitude do centróide,"-47,86",IBGE,
+dim_municipio,codigo_ibge,INTEGER,sim,PK,Código IBGE do município (7 dígitos),5300108,IBGE – DTB,Recorte territorial
+dim_municipio,nome_municipio,TEXT,sim,,Nome oficial,Brasília,IBGE – DTB,Recorte territorial
+dim_municipio,codigo_uf,INTEGER,sim,FK→dim_uf,UF do município,53,IBGE – DTB,
+dim_municipio,capital,INTEGER,sim,,Indica capital,0 = não; 1 = sim,IBGE,
+dim_municipio,latitude,REAL,não,,Latitude da sede,"-15,7795",IBGE,
+dim_municipio,longitude,REAL,não,,Longitude da sede,"-47,9297",IBGE,
+dim_segmento_criativo,id_segmento,TEXT,sim,PK,Código do segmento,AUD,Taxonomia OBEC v1,Setor cultural/criativo
+dim_segmento_criativo,segmento,TEXT,sim,,Nome do segmento,Audiovisual,Taxonomia OBEC v1,Setor cultural/criativo
+dim_segmento_criativo,area,TEXT,sim,,Grande área,Consumo | Cultura | Mídias | Tecnologia,Taxonomia OBEC v1,Setor cultural/criativo
+dim_cnae_criativa,cnae_classe,TEXT,sim,PK,Classe CNAE 2.0 criativa,59.11-1,IBGE/CONCLA,Classificação de atividades
+dim_cnae_criativa,descricao_cnae,TEXT,sim,,Descrição oficial da classe,Atividades de produção cinematográfica...,IBGE/CONCLA,
+dim_cnae_criativa,id_segmento,TEXT,sim,FK→dim_segmento_criativo,Segmento da classe,AUD,Taxonomia OBEC v1,
+dim_cnae_criativa,tipo_vinculo,TEXT,sim,,Pertencimento à economia criativa,nuclear | relacionada,Taxonomia OBEC v1,
+dim_ano,ano,INTEGER,sim,PK,Ano de referência,2024,IBGE,Série histórica
+dim_ano,serie_cempre,TEXT,sim,,Série/tabela do CEMPRE,Tab. 9528 (2022 em diante),IBGE – CEMPRE,
+dim_ano,nota,TEXT,não,,Observação metodológica,Quebra de série...,OBEC,
+fato_criativa_brasil,ano,INTEGER,sim,PK; FK→dim_ano,Ano de referência,2024,IBGE – CEMPRE,Série histórica
+fato_criativa_brasil,cnae_classe,TEXT,sim,PK; FK→dim_cnae_criativa,Classe CNAE criativa,62.01-5,IBGE – CEMPRE,Classificação de atividades
+fato_criativa_brasil,unidades_locais,REAL,não,,Número de unidades locais (empreendimentos),1.234,IBGE – CEMPRE (var. 706),Empreendimentos
+fato_criativa_brasil,pessoal_ocupado,REAL,não,,Pessoal ocupado total em 31/12,5.678,IBGE – CEMPRE (var. 707),Trabalhadores
+fato_criativa_brasil,pessoal_assalariado,REAL,não,,Pessoal ocupado assalariado em 31/12,4.321,IBGE – CEMPRE (var. 708),Trabalhadores
+fato_criativa_brasil,salarios_mil_rs,REAL,não,,"Salários e outras remunerações no ano (R$ mil, nominais)",250.000,IBGE – CEMPRE (var. 662),Trabalhadores – renda
+fato_criativa_brasil,sigilo,INTEGER,sim,,1 = alguma variável omitida por sigilo estatístico (valor nulo),0 | 1,IBGE – convenção SIDRA 'X',Qualidade
+fato_criativa_uf,ano,INTEGER,sim,PK; FK→dim_ano,Ano de referência,2024,IBGE – CEMPRE,Série histórica
+fato_criativa_uf,codigo_uf,INTEGER,sim,PK; FK→dim_uf,Recorte territorial,53,IBGE,Recorte territorial
+fato_criativa_uf,cnae_classe,TEXT,sim,PK; FK→dim_cnae_criativa,Classe CNAE criativa,62.01-5,IBGE – CEMPRE,Classificação de atividades
+fato_criativa_uf,unidades_locais,REAL,não,,Número de unidades locais (empreendimentos),1.234,IBGE – CEMPRE (var. 706),Empreendimentos
+fato_criativa_uf,pessoal_ocupado,REAL,não,,Pessoal ocupado total em 31/12,5.678,IBGE – CEMPRE (var. 707),Trabalhadores
+fato_criativa_uf,pessoal_assalariado,REAL,não,,Pessoal ocupado assalariado em 31/12,4.321,IBGE – CEMPRE (var. 708),Trabalhadores
+fato_criativa_uf,salarios_mil_rs,REAL,não,,"Salários e outras remunerações no ano (R$ mil, nominais)",250.000,IBGE – CEMPRE (var. 662),Trabalhadores – renda
+fato_criativa_uf,sigilo,INTEGER,sim,,1 = alguma variável omitida por sigilo estatístico (valor nulo),0 | 1,IBGE – convenção SIDRA 'X',Qualidade
+fato_criativa_municipio,ano,INTEGER,sim,PK; FK→dim_ano,Ano de referência,2024,IBGE – CEMPRE,Série histórica
+fato_criativa_municipio,codigo_ibge,INTEGER,sim,PK; FK→dim_municipio,Recorte territorial,5300108,IBGE,Recorte territorial
+fato_criativa_municipio,cnae_classe,TEXT,sim,PK; FK→dim_cnae_criativa,Classe CNAE criativa,62.01-5,IBGE – CEMPRE,Classificação de atividades
+fato_criativa_municipio,unidades_locais,REAL,não,,Número de unidades locais (empreendimentos),1.234,IBGE – CEMPRE (var. 706),Empreendimentos
+fato_criativa_municipio,pessoal_ocupado,REAL,não,,Pessoal ocupado total em 31/12,5.678,IBGE – CEMPRE (var. 707),Trabalhadores
+fato_criativa_municipio,pessoal_assalariado,REAL,não,,Pessoal ocupado assalariado em 31/12,4.321,IBGE – CEMPRE (var. 708),Trabalhadores
+fato_criativa_municipio,salarios_mil_rs,REAL,não,,"Salários e outras remunerações no ano (R$ mil, nominais)",250.000,IBGE – CEMPRE (var. 662),Trabalhadores – renda
+fato_criativa_municipio,sigilo,INTEGER,sim,,1 = alguma variável omitida por sigilo estatístico (valor nulo),0 | 1,IBGE – convenção SIDRA 'X',Qualidade
+fato_economia_brasil,ano,INTEGER,sim,PK,Ano de referência,2024,IBGE,Série histórica
+fato_economia_brasil,unidades_locais,REAL,não,,Unidades locais – todas as atividades,,IBGE – CEMPRE,Denominador
+fato_economia_brasil,pessoal_ocupado,REAL,não,,Pessoal ocupado – todas as atividades,,IBGE – CEMPRE,Denominador
+fato_economia_brasil,pessoal_assalariado,REAL,não,,Pessoal assalariado – todas as atividades,,IBGE – CEMPRE,Denominador
+fato_economia_brasil,salarios_mil_rs,REAL,não,,Salários – todas as atividades (R$ mil),,IBGE – CEMPRE,Denominador
+fato_economia_brasil,pib_mil_rs,REAL,não,,PIB a preços correntes (R$ mil); disponível até 2023,,IBGE – PIB dos Municípios (tab. 5938),Contexto econômico
+fato_economia_brasil,populacao,REAL,não,,População residente (estimativa; 2022–2023 = Censo 2022),,IBGE – tab. 6579 e 4709,Contexto demográfico
+fato_economia_uf,ano,INTEGER,sim,PK,Ano de referência,2024,IBGE,Série histórica
+fato_economia_uf,codigo_uf,INTEGER,sim,PK; FK,Recorte territorial,,IBGE,Recorte territorial
+fato_economia_uf,unidades_locais,REAL,não,,Unidades locais – todas as atividades,,IBGE – CEMPRE,Denominador
+fato_economia_uf,pessoal_ocupado,REAL,não,,Pessoal ocupado – todas as atividades,,IBGE – CEMPRE,Denominador
+fato_economia_uf,pessoal_assalariado,REAL,não,,Pessoal assalariado – todas as atividades,,IBGE – CEMPRE,Denominador
+fato_economia_uf,salarios_mil_rs,REAL,não,,Salários – todas as atividades (R$ mil),,IBGE – CEMPRE,Denominador
+fato_economia_uf,pib_mil_rs,REAL,não,,PIB a preços correntes (R$ mil); disponível até 2023,,IBGE – PIB dos Municípios (tab. 5938),Contexto econômico
+fato_economia_uf,populacao,REAL,não,,População residente (estimativa; 2022–2023 = Censo 2022),,IBGE – tab. 6579 e 4709,Contexto demográfico
+fato_economia_municipio,ano,INTEGER,sim,PK,Ano de referência,2024,IBGE,Série histórica
+fato_economia_municipio,codigo_ibge,INTEGER,sim,PK; FK,Recorte territorial,,IBGE,Recorte territorial
+fato_economia_municipio,unidades_locais,REAL,não,,Unidades locais – todas as atividades,,IBGE – CEMPRE,Denominador
+fato_economia_municipio,pessoal_ocupado,REAL,não,,Pessoal ocupado – todas as atividades,,IBGE – CEMPRE,Denominador
+fato_economia_municipio,pessoal_assalariado,REAL,não,,Pessoal assalariado – todas as atividades,,IBGE – CEMPRE,Denominador
+fato_economia_municipio,salarios_mil_rs,REAL,não,,Salários – todas as atividades (R$ mil),,IBGE – CEMPRE,Denominador
+fato_economia_municipio,pib_mil_rs,REAL,não,,PIB a preços correntes (R$ mil); disponível até 2023,,IBGE – PIB dos Municípios (tab. 5938),Contexto econômico
+fato_economia_municipio,populacao,REAL,não,,População residente (estimativa; 2022–2023 = Censo 2022),,IBGE – tab. 6579 e 4709,Contexto demográfico
+organizacao_criativa,id_organizacao,TEXT,—,,[Fase 2] Identificador,,Rede Cultura Viva / Mapas Culturais / Mapa das OSCs,Agentes culturais
+organizacao_criativa,nome,TEXT,—,,[Fase 2] Nome,,Rede Cultura Viva / Mapas Culturais / Mapa das OSCs,Agentes culturais
+organizacao_criativa,tipo_organizacao,TEXT,—,,[Fase 2] Ponto de Cultura | Coletivo | Equipamento | OSC,,Rede Cultura Viva / Mapas Culturais / Mapa das OSCs,Agentes culturais
+organizacao_criativa,id_segmento,TEXT,—,,[Fase 2] Segmento,,Rede Cultura Viva / Mapas Culturais / Mapa das OSCs,Agentes culturais
+organizacao_criativa,codigo_ibge,INTEGER,—,,[Fase 2] Município,,Rede Cultura Viva / Mapas Culturais / Mapa das OSCs,Agentes culturais
+organizacao_criativa,latitude,REAL,—,,[Fase 2] Latitude,,Rede Cultura Viva / Mapas Culturais / Mapa das OSCs,Agentes culturais
+organizacao_criativa,longitude,REAL,—,,[Fase 2] Longitude,,Rede Cultura Viva / Mapas Culturais / Mapa das OSCs,Agentes culturais
+organizacao_criativa,ano_referencia,INTEGER,—,,[Fase 2] Ano do cadastro,,Rede Cultura Viva / Mapas Culturais / Mapa das OSCs,Agentes culturais
+organizacao_criativa,fonte,TEXT,—,,[Fase 2] Origem,,Rede Cultura Viva / Mapas Culturais / Mapa das OSCs,Agentes culturais
+meta_carga,id_carga,INTEGER,sim,PK,Identificador da carga,,Controle,Governança
+meta_carga,tabela,TEXT,sim,,Tabela carregada,,Controle,Governança
+meta_carga,fonte,TEXT,sim,,Fonte,,Controle,Governança
+meta_carga,registros,INTEGER,sim,,Registros carregados,,Controle,Governança
+meta_carga,natureza_dado,TEXT,sim,,oficial | derivado,,Controle,Governança
+meta_carga,data_carga,TEXT,sim,,Data/hora ISO 8601,,Controle,Governança
+meta_carga,versao_esquema,TEXT,sim,,Versão do esquema,,Controle,Governança

@@ -1,0 +1,90 @@
+{
+  "@context": "https://www.w3.org/ns/dcat",
+  "titulo": "Banco de Dados Nacional sobre Economia Criativa (BDNEC)",
+  "identificador": "obec-bdnec",
+  "versao": "2.0.0",
+  "descricao": "Base integrada e documentada sobre setores criativos, territórios, empreendimentos, trabalhadores e organizações criativas no Brasil, produzida pela Frente de Dados e Sistematização do Observatório Celso Furtado (OBEC) para o Ministério da Cultura.",
+  "publicador": "Observatório Celso Furtado (OBEC) – Ministério da Cultura",
+  "ponto_de_contato": "Frente de Dados e Sistematização – OBEC",
+  "palavras_chave": [
+    "economia criativa",
+    "cultura",
+    "SNIIC",
+    "RAIS",
+    "CNAE",
+    "indicadores culturais",
+    "IMTC"
+  ],
+  "tema": "Cultura; Trabalho e emprego; Território",
+  "cobertura_espacial": "Brasil, 27 UFs e 5.570 municípios",
+  "cobertura_temporal": {
+    "inicio": "2019",
+    "fim": "2024"
+  },
+  "granularidade": "Município/UF/Brasil × classe CNAE 2.0 × ano",
+  "periodicidade_atualizacao": "Anual (após divulgação do CEMPRE pelo IBGE)",
+  "licenca": "CC BY 4.0 (dados) · MIT (código)",
+  "idioma": "pt-BR",
+  "formato": [
+    "SQLite",
+    "CSV"
+  ],
+  "distribuicoes": [
+    {
+      "nome": "Banco SQLite",
+      "arquivo": "db/obec.db (gerado por etl/build_db.py)"
+    },
+    {
+      "nome": "Esquema SQL",
+      "arquivo": "db/schema.sql"
+    },
+    {
+      "nome": "Dados processados",
+      "arquivo": "data/processed/*.csv"
+    },
+    {
+      "nome": "Dicionário de dados",
+      "arquivo": "docs/dicionario_dados.csv"
+    }
+  ],
+  "fontes": [
+    {
+      "nome": "IBGE – CEMPRE (Cadastro Central de Empresas)",
+      "tabelas": "6450 (2019–2021) e 9528 (2022–2024)",
+      "uso": "Empreendimentos, pessoal ocupado, assalariados e salários por CNAE",
+      "status": "carregada"
+    },
+    {
+      "nome": "IBGE – PIB dos Municípios",
+      "tabelas": "5938",
+      "uso": "PIB a preços correntes (até 2023)",
+      "status": "carregada"
+    },
+    {
+      "nome": "IBGE – Estimativas de População / Censo 2022",
+      "tabelas": "6579 e 4709",
+      "uso": "Indicadores per capita",
+      "status": "carregada"
+    },
+    {
+      "nome": "IBGE – Divisão Territorial Brasileira / CNAE 2.0",
+      "tabelas": "—",
+      "uso": "Dimensões territorial e de atividades",
+      "status": "carregada"
+    },
+    {
+      "nome": "RAIS/MTE (via Base dos Dados)",
+      "tabelas": "microdados",
+      "uso": "Gênero, escolaridade e ocupações (CBO) – fase 2",
+      "status": "pipeline pronto"
+    },
+    {
+      "nome": "Rede Cultura Viva / Mapas Culturais (SNIIC) e Mapa das OSCs (Ipea)",
+      "tabelas": "—",
+      "uso": "Organizações criativas – fase 2",
+      "status": "a integrar"
+    }
+  ],
+  "alinhamento": "Taxonomia e recortes desenhados para articulação com o Sistema Nacional de Informações e Indicadores Culturais (SNIIC).",
+  "historico_versoes": "Ver CHANGELOG.md"
+}

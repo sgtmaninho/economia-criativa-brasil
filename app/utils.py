@@ -1,0 +1,167 @@
+"""Funções compartilhadas do painel BDNEC/OBEC – dados oficiais IBGE."""
+from __future__ import annotations
+
+import json
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+RAIZ = Path(__file__).resolve().parents[1]
+DB = RAIZ / "db" / "obec.db"
+GEO_UF = RAIZ / "data" / "geo" / "brazil-states.geojson"
+
+COR_AREA = {"Consumo": "#1B4F72", "Cultura": "#C0392B", "Mídias": "#D4AC0D", "Tecnologia": "#117A65"}
+PALETA = ["#1B4F72", "#C0392B", "#D4AC0D", "#117A65", "#7D3C98", "#CA6F1E",
+          "#2E86C1", "#5D6D7E", "#A93226", "#196F3D", "#6C3483", "#B9770E", "#148F77"]
+FONTE = "Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Elaboração: OBEC/MinC."
+VARS = ["unidades_locais", "pessoal_ocupado", "pessoal_assalariado", "salarios_mil_rs"]
+ANO_QUEBRA = 2022
+
+
+# ----------------------------------------------------------------- acesso a dados
+def garantir_banco():
+    if not DB.exists():
+        subprocess.run([sys.executable, str(RAIZ / "etl" / "build_db.py")], check=True)
+
+
+@st.cache_data(show_spinner="Consultando o banco…")
+def consultar(sql: str, params: tuple = ()) -> pd.DataFrame:
+    garantir_banco()
+    with sqlite3.connect(f"file:{DB}?mode=ro", uri=True) as con:
+        return pd.read_sql_query(sql, con, params=params)
+
+
+@st.cache_data
+def geojson_uf() -> dict:
+    return json.loads(GEO_UF.read_text(encoding="utf-8"))
+
+
+@st.cache_data
+def criativa(nivel: str) -> pd.DataFrame:
+    return consultar(f"SELECT * FROM vw_criativa_{nivel}")
+
+
+@st.cache_data
+def economia(nivel: str) -> pd.DataFrame:
+    df = consultar(f"SELECT * FROM fato_economia_{nivel}")
+    if nivel == "uf":
+        df = df.merge(consultar("SELECT codigo_uf, sigla_uf, nome_uf, regiao FROM dim_uf"), on="codigo_uf")
+    if nivel == "municipio":
+        df = df.merge(consultar("""SELECT m.codigo_ibge, m.nome_municipio, m.capital, m.latitude, m.longitude,
+                                   u.sigla_uf, u.regiao FROM dim_municipio m JOIN dim_uf u USING(codigo_uf)"""),
+                      on="codigo_ibge")
+    return df
+
+
+def filtrar(df: pd.DataFrame, areas: list[str] | None = None, nucleo: bool = False) -> pd.DataFrame:
+    if areas:
+        df = df[df.area.isin(areas)]
+    if nucleo:
+        df = df[df.tipo_vinculo == "nuclear"]
+    return df
+
+
+def indicadores(cri: pd.DataFrame, eco: pd.DataFrame, chaves: list[str]) -> pd.DataFrame:
+    """Agrega fatos criativos por `chaves` e calcula indicadores econômicos contra a economia total."""
+    g = cri.groupby(chaves, as_index=False)[VARS].sum(min_count=1)
+    eco_cols = [c for c in chaves if c in eco.columns]
+    e = eco[eco_cols + VARS + ["pib_mil_rs", "populacao"]].rename(columns={v: f"{v}_total" for v in VARS})
+    g = g.merge(e, on=eco_cols, how="left")
+    g["participacao_emprego"] = 100 * g.pessoal_ocupado / g.pessoal_ocupado_total
+    g["participacao_salarios"] = 100 * g.salarios_mil_rs / g.salarios_mil_rs_total
+    g["salario_medio"] = 1000 * g.salarios_mil_rs / (g.pessoal_assalariado * 13)
+    g["salario_medio_economia"] = 1000 * g.salarios_mil_rs_total / (g.pessoal_assalariado_total * 13)
+    g["diferencial_salarial"] = 100 * (g.salario_medio / g.salario_medio_economia - 1)
+    g["ocupados_por_mil_hab"] = 1000 * g.pessoal_ocupado / g.populacao
+    g["taxa_assalariamento"] = 100 * g.pessoal_assalariado / g.pessoal_ocupado
+    g["porte_medio"] = g.pessoal_ocupado / g.unidades_locais
+    return g
+
+
+def participacao_brasil(ano: int, areas=None, nucleo=False) -> float:
+    b = filtrar(criativa("brasil"), areas, nucleo)
+    e = economia("brasil")
+    return b[b.ano == ano].pessoal_ocupado.sum() / e[e.ano == ano].pessoal_ocupado.iloc[0]
+
+
+def cagr(v0: float, v1: float, anos: int) -> float:
+    return 100 * ((v1 / v0) ** (1 / anos) - 1) if v0 and anos > 0 else float("nan")
+
+
+# ----------------------------------------------------------------- formatação BR
+def br(n: float, casas: int = 0) -> str:
+    if n is None or pd.isna(n):
+        return "–"
+    s = f"{n:,.{casas}f}"
+    return s.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def brl(n: float, casas: int = 2) -> str:
+    return "R$ " + br(n, casas)
+
+
+def bilhoes(mil_rs: float) -> str:
+    return f"R$ {br(mil_rs / 1e6, 1)} bi"
+
+
+def pct(n: float, casas: int = 1, sinal: bool = False) -> str:
+    s = br(n, casas) + "%"
+    return ("+" if sinal and n > 0 else "") + s
+
+
+# ----------------------------------------------------------------- layout
+CSS = """<style>
+.block-container{padding-top:1.4rem;max-width:1400px}
+div[data-testid="stMetric"]{background:#F8F9F9;border:1px solid #E5E8E8;border-radius:10px;padding:12px 14px}
+div[data-testid="stMetricValue"]{color:#1B4F72;font-size:1.65rem}
+.faixa{background:linear-gradient(90deg,#1B4F72,#117A65);color:#fff;padding:16px 22px;border-radius:12px;margin-bottom:14px}
+.faixa h1{color:#fff;margin:0;font-size:1.65rem;font-weight:700}.faixa p{margin:3px 0 0;opacity:.92}
+.nota{font-size:.78rem;color:#5D6D7E;margin-top:-6px}
+.insight{border-left:4px solid #117A65;background:#F4F6F6;padding:10px 14px;border-radius:6px;margin-bottom:8px}
+</style>"""
+
+
+def cabecalho(titulo: str, subtitulo: str = ""):
+    st.markdown(CSS, unsafe_allow_html=True)
+    st.markdown(f"<div class='faixa'><h1>{titulo}</h1><p>{subtitulo}</p></div>", unsafe_allow_html=True)
+
+
+def nota(texto: str = FONTE):
+    st.markdown(f"<div class='nota'>{texto}</div>", unsafe_allow_html=True)
+
+
+def filtros_laterais(com_ano: bool = True):
+    anos = sorted(criativa("brasil").ano.unique())
+    areas_all = sorted(criativa("brasil").area.unique())
+    with st.sidebar:
+        st.subheader("Filtros")
+        ano = st.select_slider("Ano de referência", options=anos, value=anos[-1]) if com_ano else anos[-1]
+        areas = st.multiselect("Áreas criativas", areas_all, placeholder="Todas")
+        nucleo = st.toggle("Somente atividades nucleares", value=False,
+                           help="Exclui atividades relacionadas (ex.: confecção, calçados, joalheria, pesquisa de mercado).")
+        st.divider()
+        st.caption("**BDNEC · OBEC/MinC**\n\nDados oficiais: IBGE – CEMPRE, PIB dos Municípios e Estimativas de População.")
+    return ano, areas, nucleo
+
+
+def estilo(fig: go.Figure, altura: int = 420, legenda_h: bool = True) -> go.Figure:
+    fig.update_layout(height=altura, separators=",.", margin=dict(t=30, b=10, l=10, r=10),
+                      font=dict(family="Source Sans Pro, sans-serif", size=13),
+                      plot_bgcolor="white", hoverlabel=dict(bgcolor="white"))
+    if legenda_h:
+        fig.update_layout(legend=dict(orientation="h", y=-0.18, x=0, title_text=""))
+    fig.update_xaxes(showgrid=False)
+    fig.update_yaxes(gridcolor="#ECF0F1")
+    return fig
+
+
+def marca_quebra(fig: go.Figure) -> go.Figure:
+    fig.add_vline(x=ANO_QUEBRA - 0.5, line_dash="dot", line_color="#7F8C8D")
+    fig.add_annotation(x=ANO_QUEBRA - 0.5, y=1.04, yref="paper", showarrow=False,
+                       text="Nova série CEMPRE", font=dict(size=11, color="#7F8C8D"))
+    return fig

@@ -1,0 +1,80 @@
+# Economia Criativa no Brasil – Banco de Dados e Painel Analítico
+
+**Banco de Dados Nacional sobre Economia Criativa (BDNEC)** · dados oficiais do IBGE · 2019–2024
+
+Banco de dados relacional, documentado e versionado sobre a economia criativa brasileira, com painel interativo em Streamlit: indicadores econômicos, mapas, análise territorial e download de insumos estatísticos.
+
+## Principais números (2024)
+
+| Indicador | Valor |
+|---|---|
+| Pessoal ocupado na economia criativa | 2.073.359 |
+| Participação no emprego total | 3,05% |
+| Massa salarial anual | R$ 89,3 bilhões |
+| Salário médio mensal | R$ 5.136 (30% acima da média da economia) |
+| Empreendimentos (unidades locais) | 564.859 |
+| UF mais especializada | Santa Catarina (quociente locacional 1,83) |
+
+Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Recorte: 36 classes CNAE 2.0 da taxonomia OBEC v1.
+
+## Painel
+
+| Página | Conteúdo |
+|---|---|
+| Panorama | Indicadores-síntese, destaques gerados a partir dos dados, evolução e composição |
+| Mapa | Coroplético por UF e mapa de municípios: QL, participação, salários, ocupados por mil habitantes |
+| Setores criativos | Emprego, salários e crescimento por segmento e por atividade CNAE |
+| Territórios | Perfil de cada UF e município: especialização (QL), salário relativo, trajetória |
+| Análise econômica | Concentração (HHI, curva de Lorenz, Gini), relação com PIB per capita, salários, estrutura produtiva |
+| Dicionário de dados | Campos, modelo relacional e esquema SQL |
+| Metodologia e qualidade | Fórmulas, fontes, quebra de série, sigilo estatístico, verificações automáticas |
+| Downloads e insumos | CSVs no padrão brasileiro, banco SQLite e consulta SQL somente leitura |
+
+## Fontes (todas oficiais)
+
+| Fonte | Tabela SIDRA | Uso |
+|---|---|---|
+| IBGE – CEMPRE | 6450 (2019–2021), 9528 (2022–2024) | Unidades locais, pessoal ocupado, assalariados e salários por município × CNAE |
+| IBGE – PIB dos Municípios | 5938 | PIB a preços correntes (até 2023) |
+| IBGE – Estimativas de População / Censo 2022 | 6579, 4709 | Indicadores per capita |
+
+## Como executar
+
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python etl/build_db.py                                 # monta db/obec.db a partir de data/processed/
+streamlit run app/streamlit_app.py
+```
+
+Para atualizar os dados direto do IBGE: `python etl/extrair_ibge.py --anos 2019-2024` e depois `python etl/build_db.py`.
+
+### Publicação no Streamlit Community Cloud
+
+1. Suba este repositório no GitHub.
+2. Em [share.streamlit.io](https://share.streamlit.io), clique em **Create app** → escolha o repositório.
+3. Arquivo principal: `app/streamlit_app.py` · Python 3.12.
+4. O banco é criado automaticamente na primeira execução.
+
+## Estrutura
+
+```
+app/                 painel Streamlit (streamlit_app.py + pages/)
+etl/                 extrair_ibge.py (API SIDRA) · build_db.py · extrair_rais_basedosdados.py (fase 2)
+db/schema.sql        modelo estrela + visões analíticas
+data/raw/            municípios, UFs e taxonomia CNAE × segmento
+data/processed/      extrações oficiais do IBGE (CSV)
+docs/                dicionário, metadados, taxonomia, relatório técnico
+tests/               testes de integridade (pytest)
+```
+
+## Notas metodológicas
+
+- **Quebra de série em 2022:** o CEMPRE mudou de tabela e de cobertura; crescimento é calculado dentro de cada série.
+- **Sigilo estatístico:** dados de Brasil e UF vêm das tabelas desses níveis; valores municipais são mínimos.
+- **Cobertura:** o CEMPRE cobre empresas e organizações com CNPJ, ou seja, a economia criativa formal.
+- **Valores nominais:** sem deflação.
+
+## Licença
+
+Código: MIT · Dados e documentação: CC BY 4.0. Autor: Edvaldo Pinto Maninho Júnior.
