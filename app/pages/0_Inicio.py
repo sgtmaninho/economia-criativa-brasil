@@ -5,7 +5,7 @@ from utils import (nomes, recorte, RECORTES, ANO_QUEBRA, aplicar_real, rotulo_rs
                    filtrar, filtros_laterais, indicadores, marca_quebra, nota, pct)
 
 cabecalho("Economia Criativa no Brasil",
-          "Banco de Dados Nacional sobre Economia Criativa · projeto independente com dados oficiais do IBGE")
+          "Banco de Dados Nacional sobre Economia Criativa · dados oficiais do IBGE e do MTE")
 
 ano, areas, nucleo = filtros_laterais()
 cri = filtrar(criativa("brasil"), areas, nucleo)

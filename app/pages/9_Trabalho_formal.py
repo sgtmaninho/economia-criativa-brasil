@@ -12,7 +12,7 @@ if not tem_rais():
     st.info("A base da RAIS ainda não foi carregada. Rode etl/extrair_rais_basedosdados.py e depois etl/build_db.py.")
     st.stop()
 
-FONTE_RAIS = "Fonte: RAIS/MTE (microdados via Base dos Dados). Elaboração: Edvaldo Maninho."
+FONTE_RAIS = "Fonte: RAIS/MTE (microdados via Base dos Dados). Elaboração: equipe do projeto."
 r = filtrar(rais(), grupos, centrais)
 tot = rais_total()
 anos = sorted(r.ano.unique())

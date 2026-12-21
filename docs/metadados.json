@@ -4,7 +4,7 @@
   "identificador": "obec-bdnec",
   "versao": "3.1.0",
   "descricao": "Base integrada e documentada sobre a economia criativa no Brasil (setores, territórios, empreendimentos, trabalhadores e salários), construída com dados oficiais do IBGE.",
-  "publicador": "Edvaldo Pinto Maninho Júnior (projeto independente)",
+  "publicador": "Equipe do projeto Economia Criativa no Brasil",
   "ponto_de_contato": "https://github.com/sgtmaninho/economia-criativa-brasil",
   "palavras_chave": [
     "economia criativa",
@@ -98,5 +98,9 @@
     }
   ],
   "alinhamento": "Recorte oficial idêntico ao do Sistema de Informações e Indicadores Culturais (SIIC/IBGE).",
-  "historico_versoes": "Ver CHANGELOG.md"
+  "historico_versoes": "Ver CHANGELOG.md",
+  "creditos": {
+    "concepcao_dados_metodologia": "Equipe do projeto",
+    "painel_versionamento_publicacao": "Edvaldo Pinto Maninho Júnior"
+  }
 }

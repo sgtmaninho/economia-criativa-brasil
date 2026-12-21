@@ -5,7 +5,7 @@
 [![Dados: IBGE](https://img.shields.io/badge/dados-IBGE%20CEMPRE%202019--2024-1B4F72)](https://sidra.ibge.gov.br)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT%20%7C%20CC%20BY%204.0-117A65)](LICENSE)
 
-**Banco de Dados Nacional sobre Economia Criativa (BDNEC)** · projeto independente · dados oficiais do IBGE · 2019–2024
+**Banco de Dados Nacional sobre Economia Criativa (BDNEC)** · dados oficiais do IBGE e do MTE · 2019–2025
 
 👉 **Acesse o painel:** https://economia-criativa-brasil.streamlit.app
 
@@ -116,9 +116,11 @@ tests/               testes de integridade (pytest)
 
 ## Como citar
 
-> MANINHO JÚNIOR, Edvaldo Pinto. *Economia Criativa no Brasil: banco de dados e painel analítico*. Brasília, 2026. Dados: IBGE – CEMPRE 2019–2024. Disponível em: https://economia-criativa-brasil.streamlit.app.
+> ECONOMIA criativa no Brasil: banco de dados e painel analítico. [S. l.], 2026. Dados: IBGE – CEMPRE 2019–2024 e RAIS/MTE. Disponível em: https://economia-criativa-brasil.streamlit.app.
 
-## Licença e autoria
+## Créditos e licença
+
+- **Concepção, dados e metodologia:** equipe do projeto Economia Criativa no Brasil.
+- **Painel (Streamlit), versionamento e publicação:** Edvaldo Pinto Maninho Júnior.
 
 Código: MIT · Dados tratados e documentação: CC BY 4.0.
-Autor: **Edvaldo Pinto Maninho Júnior**. Projeto independente, sem vínculo institucional com os órgãos produtores dos dados.

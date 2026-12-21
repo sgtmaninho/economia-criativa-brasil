@@ -2,6 +2,10 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.1.1] – 21/12/2026
+### Alterado
+- Créditos corrigidos: concepção, dados e metodologia pela equipe do projeto; painel, versionamento e publicação por Edvaldo Pinto Maninho Júnior. Citação e licença sem autoria individual.
+
 ## [3.1.0] – 21/12/2026
 ### Adicionado
 - **RAIS/MTE 2019–2025** (microdados via Base dos Dados/BigQuery): vínculos, estabelecimentos, mulheres, superior completo e remuneração por município × classe CNAE, sem sigilo.

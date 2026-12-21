@@ -22,7 +22,7 @@ RECORTES = {"SIIC": "SIIC/IBGE – 72 classes (oficial)", "TODOS": "SIIC + ampli
 CLASSIFS = {"SIIC": "Domínios culturais (SIIC)", "BDNEC": "4 áreas criativas (BDNEC)"}
 PALETA = ["#1B4F72", "#C0392B", "#D4AC0D", "#117A65", "#7D3C98", "#CA6F1E",
           "#2E86C1", "#5D6D7E", "#A93226", "#196F3D", "#6C3483", "#B9770E", "#148F77"]
-FONTE = "Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Elaboração: Edvaldo Maninho."
+FONTE = "Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Elaboração: equipe do projeto."
 VARS = ["unidades_locais", "pessoal_ocupado", "pessoal_assalariado", "salarios_mil_rs"]
 ANO_QUEBRA = 2022
 
@@ -276,7 +276,7 @@ def filtros_laterais(com_ano: bool = True):
         st.toggle(f"Valores em R$ de {anos[-1]} (IPCA)", value=True, key="valores_reais",
                   help="Corrige salários e PIB pela inflação (IPCA médio anual). Desligado: valores nominais.")
         st.divider()
-        st.caption("**Economia Criativa no Brasil**\n\nProjeto independente · dados oficiais: IBGE – CEMPRE, SIIC, "
+        st.caption("**Economia Criativa no Brasil**\n\nDados oficiais: IBGE – CEMPRE, SIIC, "
                    "PIB dos Municípios, População e IPCA.")
     return ano, grupos, centrais
 
