@@ -1,4 +1,4 @@
-# Relatório Técnico das Bases de Dados – BDNEC v3.0.0
+# Relatório Técnico das Bases de Dados – BDNEC v3.1.0
 
 **19/12/2026**
 
@@ -17,6 +17,7 @@ Documentar as fontes do Banco de Dados Nacional sobre Economia Criativa, avaliar
 | Censo Demográfico 2022 | IBGE | 4709 | População residente (93) | Município | 2022 (repetido em 2023) |
 | IPCA | IBGE | 1737 | Número-índice (2266), média anual | Brasil | 2019–2024 |
 | SIIC – Notas técnicas 2013–2024 | IBGE | – | Recorte de 72 classes CNAE, domínio e central/periférica (Quadro 1) | Classe | 2025 |
+| RAIS – microdados (via Base dos Dados) | MTE | BigQuery | Vínculos ativos, sexo, escolaridade, remuneração, estabelecimentos | Município × classe CNAE | 2019–2025 |
 | Divisão Territorial Brasileira e CNAE 2.0 | IBGE/CONCLA | – | Códigos e descrições | – | Vigentes |
 
 A extração é automatizada pela API SIDRA (`etl/extrair_ibge.py`), com consultas por UF e ano para respeitar o limite de 100 mil valores por requisição, cache local e tratamento das convenções do IBGE ("-" = zero, "X" = sigilo).
@@ -52,7 +53,7 @@ A extração é automatizada pela API SIDRA (`etl/extrair_ibge.py`), com consult
 ## 6. Próximos passos
 
 1. Incluir o filtro por ocupação (COD/CBO) após validação da correspondência.
-2. Integrar a RAIS (gênero, escolaridade, ocupações CBO) via Base dos Dados.
+2. Usar a CBO da RAIS (já disponível nos microdados) quando o filtro de ocupações for validado.
 3. Integrar organizações criativas (Rede Cultura Viva, Mapas Culturais, Mapa das OSCs).
 4. Incluir o PIB de 2024 quando divulgado (a atualização automática cuida disso).
 5. Migrar para PostgreSQL no ambiente institucional.

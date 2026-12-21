@@ -87,3 +87,20 @@ meta_carga,registros,INTEGER,sim,,Registros carregados,,Controle,Governança
 meta_carga,natureza_dado,TEXT,sim,,oficial | derivado,,Controle,Governança
 meta_carga,data_carga,TEXT,sim,,Data/hora ISO 8601,,Controle,Governança
 meta_carga,versao_esquema,TEXT,sim,,Versão do esquema,,Controle,Governança
+fato_rais_municipio,ano,INTEGER,sim,PK,Ano de referência (RAIS pode ir um ano além do CEMPRE),2025,RAIS/MTE via Base dos Dados,Série histórica
+fato_rais_municipio,codigo_ibge,INTEGER,sim,PK; FK→dim_municipio,Município do estabelecimento,2302602,RAIS/MTE via Base dos Dados,Recorte territorial
+fato_rais_municipio,cnae_classe,TEXT,sim,PK; FK→dim_cnae_criativa,Classe CNAE 2.0 do estabelecimento,90.01-9,RAIS/MTE via Base dos Dados,Classificação de atividades
+fato_rais_municipio,estabelecimentos,INTEGER,não,,Estabelecimentos com ao menos 1 vínculo ativo em 31/12,25,RAIS/MTE via Base dos Dados,Empreendimentos
+fato_rais_municipio,vinculos_ativos,INTEGER,não,,Vínculos formais ativos em 31/12 (sem sigilo),131,RAIS/MTE via Base dos Dados,Trabalhadores
+fato_rais_municipio,vinculos_feminino,INTEGER,não,,Vínculos ativos de mulheres,58,RAIS/MTE via Base dos Dados,Trabalhadores – gênero
+fato_rais_municipio,vinculos_superior,INTEGER,não,,Vínculos ativos com superior completo ou mais,40,RAIS/MTE via Base dos Dados,Trabalhadores – escolaridade
+fato_rais_municipio,remuneracao_media_rs,REAL,não,,Remuneração média mensal (R$ correntes),"2.350,10",RAIS/MTE via Base dos Dados,Trabalhadores – renda
+fato_rais_total_municipio,ano,INTEGER,sim,PK,Ano de referência (RAIS pode ir um ano além do CEMPRE),2025,RAIS/MTE via Base dos Dados,Série histórica
+fato_rais_total_municipio,codigo_ibge,INTEGER,sim,PK; FK→dim_municipio,Município do estabelecimento,2302602,RAIS/MTE via Base dos Dados,Recorte territorial
+fato_rais_total_municipio,estabelecimentos,INTEGER,não,,Estabelecimentos com ao menos 1 vínculo ativo em 31/12,25,RAIS/MTE via Base dos Dados,Empreendimentos
+fato_rais_total_municipio,vinculos_ativos,INTEGER,não,,Vínculos formais ativos em 31/12 (sem sigilo),131,RAIS/MTE via Base dos Dados,Trabalhadores
+fato_rais_total_municipio,vinculos_feminino,INTEGER,não,,Vínculos ativos de mulheres,58,RAIS/MTE via Base dos Dados,Trabalhadores – gênero
+fato_rais_total_municipio,vinculos_superior,INTEGER,não,,Vínculos ativos com superior completo ou mais,40,RAIS/MTE via Base dos Dados,Trabalhadores – escolaridade
+fato_rais_total_municipio,remuneracao_media_rs,REAL,não,,Remuneração média mensal (R$ correntes),"2.350,10",RAIS/MTE via Base dos Dados,Trabalhadores – renda
+dim_ipca,ano,INTEGER,sim,PK,Ano,2025,IBGE – IPCA (tab. 1737),Deflator
+dim_ipca,ipca_indice_medio,REAL,sim,,Média anual do IPCA número-índice (só anos completos),"7.290,00",IBGE – IPCA (tab. 1737),Deflator

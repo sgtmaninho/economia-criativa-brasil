@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.1.0] – 21/12/2026
+### Adicionado
+- **RAIS/MTE 2019–2025** (microdados via Base dos Dados/BigQuery): vínculos, estabelecimentos, mulheres, superior completo e remuneração por município × classe CNAE, sem sigilo.
+- Página **Trabalho formal (RAIS)**; RAIS como fonte padrão do mapa municipal; vínculos RAIS ao lado do CEMPRE no perfil territorial.
+- Tabela `dim_ipca` (IPCA anual até 2025) para deflacionar a RAIS.
+- Teste de consistência da RAIS.
+
 ## [3.0.0] – 21/12/2026
 ### Alterado
 - **Recorte oficial passa a ser o do SIIC/IBGE:** 72 classes CNAE 2.0 (Notas técnicas 2013–2024, Quadro 1), com domínio cultural e classificação central/periférica.

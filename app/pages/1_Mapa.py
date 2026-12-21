@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 
-from utils import (br, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, geojson_uf, indicadores,
+from utils import (indicadores_rais, rais, rais_total, tem_rais, br, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, geojson_uf, indicadores,
                    nota, participacao_brasil)
 
 cabecalho("Mapa da Economia Criativa", "Distribuição territorial do emprego, dos salários e da especialização produtiva")
@@ -44,6 +44,33 @@ if nivel == "Estados":
         r.index += 1
         st.dataframe(r, height=600, width="stretch")
     nota("Fonte: IBGE – CEMPRE, Estimativas de População e Censo 2022. QL = participação do emprego criativo na UF ÷ participação no Brasil.")
+elif tem_rais() and st.radio("Fonte municipal", ["CEMPRE – pessoal ocupado (com sigilo)", "RAIS – vínculos formais (sem sigilo)"],
+                              horizontal=True, index=1).startswith("RAIS"):
+    r = filtrar(rais(), areas, nucleo)
+    anos_r = sorted(r.ano.unique())
+    ano_r = st.select_slider("Ano (RAIS)", anos_r, value=ano if ano in anos_r else anos_r[-1])
+    tot = rais_total().query("ano == @ano_r")
+    df = indicadores_rais(r.query("ano == @ano_r"), ["codigo_ibge", "nome_municipio", "sigla_uf", "latitude", "longitude"], tot)
+    pbr = 100 * df.vinculos_ativos.sum() / tot.vinculos_ativos.sum()
+    df["ql"] = df.participacao_formal / pbr
+    IND_R = {"Quociente locacional": ("ql", "RdYlGn"), "Participação no emprego formal (%)": ("participacao_formal", "Teal"),
+             "Vínculos formais": ("vinculos_ativos", "Teal"), "% mulheres": ("pct_feminino", "Purples"),
+             "% superior completo": ("pct_superior", "Blues"), "Remuneração média": ("remuneracao_media", "Purples")}
+    nome_r = st.radio("Indicador (RAIS)", list(IND_R), horizontal=True)
+    campo_r, escala_r = IND_R[nome_r]
+    minimo = st.slider("Mostrar municípios com pelo menos N vínculos criativos", 0, 2000, 20, 10)
+    df = df[df.vinculos_ativos >= max(minimo, 1)]
+    fig = px.scatter_map(df, lat="latitude", lon="longitude", size="vinculos_ativos", color=campo_r,
+                         color_continuous_scale=escala_r, size_max=40, zoom=3.2, center={"lat": -14.5, "lon": -52},
+                         hover_name="nome_municipio",
+                         hover_data={"sigla_uf": True, "latitude": False, "longitude": False, "vinculos_ativos": ":,.0f",
+                                     "participacao_formal": ":.2f", "ql": ":.2f", "pct_feminino": ":.1f"},
+                         labels={campo_r: nome_r, "vinculos_ativos": "Vínculos", "participacao_formal": "% emprego formal",
+                                 "ql": "QL", "pct_feminino": "% mulheres"}, map_style="carto-positron",
+                         range_color=[0, 3] if campo_r == "ql" else None)
+    st.plotly_chart(estilo(fig, 660, False).update_layout(margin=dict(t=0, b=0, l=0, r=0)), width="stretch")
+    nota(f"{br(len(df))} municípios exibidos. Fonte: RAIS/MTE ({ano_r}), microdados via Base dos Dados – sem sigilo estatístico. "
+         "Vínculos formais ativos em 31/12; não inclui sócios e autônomos.")
 else:
     cri = filtrar(criativa("municipio"), areas, nucleo).query("ano == @ano")
     df = indicadores(cri, economia("municipio").query("ano == @ano"),

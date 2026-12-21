@@ -2,7 +2,7 @@
   "@context": "https://www.w3.org/ns/dcat",
   "titulo": "Banco de Dados Nacional sobre Economia Criativa (BDNEC)",
   "identificador": "obec-bdnec",
-  "versao": "3.0.0",
+  "versao": "3.1.0",
   "descricao": "Base integrada e documentada sobre a economia criativa no Brasil (setores, territórios, empreendimentos, trabalhadores e salários), construída com dados oficiais do IBGE.",
   "publicador": "Edvaldo Pinto Maninho Júnior (projeto independente)",
   "ponto_de_contato": "https://github.com/sgtmaninho/economia-criativa-brasil",
@@ -19,7 +19,7 @@
   "cobertura_espacial": "Brasil, 27 UFs e 5.570 municípios",
   "cobertura_temporal": {
     "inicio": "2019",
-    "fim": "2024"
+    "fim": "2024 (CEMPRE) · 2025 (RAIS)"
   },
   "granularidade": "Município/UF/Brasil × classe CNAE 2.0 × ano (72 classes SIIC + 5 de ampliação)",
   "periodicidade_atualizacao": "Anual (após divulgação do CEMPRE pelo IBGE)",
@@ -86,9 +86,9 @@
     },
     {
       "nome": "RAIS/MTE (via Base dos Dados)",
-      "tabelas": "microdados",
-      "uso": "Gênero, escolaridade e ocupações (CBO) – fase 2",
-      "status": "pipeline pronto"
+      "tabelas": "basedosdados.br_me_rais (microdados_vinculos e microdados_estabelecimentos)",
+      "uso": "Vínculos formais, sexo, escolaridade e remuneração por município × CNAE (sem sigilo)",
+      "status": "carregada"
     },
     {
       "nome": "Rede Cultura Viva / Mapas Culturais (SNIIC) e Mapa das OSCs (Ipea)",

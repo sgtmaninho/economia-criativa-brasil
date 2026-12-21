@@ -71,3 +71,13 @@ def test_dicionario_cobre_esquema(con):
     for tab in tabelas:
         cols = {r[1] for r in con.execute(f"PRAGMA table_info({tab})")}
         assert cols == set(dic[dic.tabela == tab].campo), tab
+
+
+def test_rais_sem_sigilo_e_consistente(con):
+    if n(con, "SELECT COUNT(*) FROM fato_rais_municipio") == 0:
+        pytest.skip("RAIS não carregada")
+    # mulheres e superior nunca excedem o total; criativa nunca excede o total do município
+    assert n(con, "SELECT COUNT(*) FROM fato_rais_municipio WHERE vinculos_feminino > vinculos_ativos") == 0
+    assert n(con, "SELECT COUNT(*) FROM fato_rais_municipio WHERE vinculos_superior > vinculos_ativos") == 0
+    assert n(con, """SELECT COUNT(*) FROM (SELECT ano, codigo_ibge, SUM(vinculos_ativos) v FROM fato_rais_municipio GROUP BY 1,2) c
+                     JOIN fato_rais_total_municipio t USING(ano, codigo_ibge) WHERE c.v > t.vinculos_ativos""") == 0

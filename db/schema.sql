@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Banco de Dados Nacional sobre Economia Criativa (BDNEC)
 -- Esquema relacional (modelo estrela) – SQLite / compatível com PostgreSQL
--- Versão do esquema: 3.0.0
+-- Versão do esquema: 3.1.0
 -- Recorte oficial: 72 classes CNAE 2.0 do SIIC/IBGE (Notas técnicas 2013–2024, Quadro 1)
 -- + 5 classes de ampliação do BDNEC, marcadas e fora do total oficial
 -- Fontes: IBGE – CEMPRE (tab. 6450 e 9528), PIB dos Municípios (tab. 5938),
@@ -49,6 +49,11 @@ CREATE TABLE IF NOT EXISTS dim_ano (
     nota         TEXT,
     ipca_indice_medio REAL,                -- média anual do IPCA número-índice (dez/1993 = 100)
     fator_real   REAL                      -- multiplica valores nominais do ano para R$ do último ano
+);
+
+CREATE TABLE IF NOT EXISTS dim_ipca (
+    ano INTEGER PRIMARY KEY,
+    ipca_indice_medio REAL NOT NULL        -- média anual do IPCA número-índice (anos completos)
 );
 
 -- --------------------------------------------- FATOS – ECONOMIA CRIATIVA (CEMPRE)
@@ -108,6 +113,29 @@ CREATE TABLE IF NOT EXISTS fato_economia_municipio (
     PRIMARY KEY (ano, codigo_ibge)
 );
 
+-- ------------------------------------- FATOS – TRABALHO FORMAL (RAIS/MTE)
+-- Microdados públicos via Base dos Dados (BigQuery). Sem sigilo estatístico no recorte municipal.
+-- Ano não restrito a dim_ano: a RAIS pode estar um ano à frente do CEMPRE.
+CREATE TABLE IF NOT EXISTS fato_rais_municipio (
+    ano INTEGER NOT NULL,
+    codigo_ibge INTEGER NOT NULL REFERENCES dim_municipio(codigo_ibge),
+    cnae_classe TEXT NOT NULL REFERENCES dim_cnae_criativa(cnae_classe),
+    estabelecimentos INTEGER,          -- estabelecimentos com ao menos 1 vínculo ativo em 31/12
+    vinculos_ativos INTEGER,           -- vínculos ativos em 31/12
+    vinculos_feminino INTEGER,
+    vinculos_superior INTEGER,         -- superior completo ou mais
+    remuneracao_media_rs REAL,         -- média da remuneração média mensal dos vínculos (R$ correntes)
+    PRIMARY KEY (ano, codigo_ibge, cnae_classe)
+);
+
+CREATE TABLE IF NOT EXISTS fato_rais_total_municipio (
+    ano INTEGER NOT NULL,
+    codigo_ibge INTEGER NOT NULL REFERENCES dim_municipio(codigo_ibge),
+    estabelecimentos INTEGER, vinculos_ativos INTEGER, vinculos_feminino INTEGER, vinculos_superior INTEGER,
+    remuneracao_media_rs REAL,
+    PRIMARY KEY (ano, codigo_ibge)
+);
+
 -- ----------------------------------------------- ORGANIZAÇÕES (fase 2)
 CREATE TABLE IF NOT EXISTS organizacao_criativa (
     id_organizacao TEXT PRIMARY KEY,
@@ -131,6 +159,7 @@ CREATE INDEX IF NOT EXISTS ix_mun_uf     ON dim_municipio(codigo_uf);
 CREATE INDEX IF NOT EXISTS ix_fcm_mun    ON fato_criativa_municipio(codigo_ibge);
 CREATE INDEX IF NOT EXISTS ix_fcm_cnae   ON fato_criativa_municipio(cnae_classe);
 CREATE INDEX IF NOT EXISTS ix_fcu_cnae   ON fato_criativa_uf(cnae_classe);
+CREATE INDEX IF NOT EXISTS ix_rais_mun   ON fato_rais_municipio(codigo_ibge);
 
 -- ================================================= VISÕES ANALÍTICAS
 -- Salário médio mensal estimado = salários / (assalariados × 13)  [13 inclui o 13º salário]
@@ -150,6 +179,16 @@ SELECT f.ano, m.codigo_ibge, m.nome_municipio, u.sigla_uf, u.nome_uf, u.regiao, 
        f.cnae_classe, c.descricao_cnae, c.recorte, c.atividade_siic, c.dominio_cultural, s.id_segmento, s.segmento, s.area,
        f.unidades_locais, f.pessoal_ocupado, f.pessoal_assalariado, f.salarios_mil_rs, f.sigilo
 FROM fato_criativa_municipio f
+JOIN dim_municipio m USING (codigo_ibge)
+JOIN dim_uf u USING (codigo_uf)
+JOIN dim_cnae_criativa c USING (cnae_classe)
+JOIN dim_segmento_criativo s USING (id_segmento);
+
+CREATE VIEW IF NOT EXISTS vw_rais_municipio AS
+SELECT r.ano, m.codigo_ibge, m.nome_municipio, u.sigla_uf, u.nome_uf, u.regiao, m.capital, m.latitude, m.longitude,
+       r.cnae_classe, c.descricao_cnae, c.recorte, c.atividade_siic, c.dominio_cultural, s.id_segmento, s.segmento, s.area,
+       r.estabelecimentos, r.vinculos_ativos, r.vinculos_feminino, r.vinculos_superior, r.remuneracao_media_rs
+FROM fato_rais_municipio r
 JOIN dim_municipio m USING (codigo_ibge)
 JOIN dim_uf u USING (codigo_uf)
 JOIN dim_cnae_criativa c USING (cnae_classe)

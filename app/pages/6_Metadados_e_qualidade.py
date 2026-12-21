@@ -54,6 +54,17 @@ O IBGE passou a divulgar o CEMPRE em nova tabela (9528) a partir de 2022, com mu
 O número de unidades locais criativas salta de 271 mil (2021) para 460 mil (2022), o que reflete a metodologia e não
 crescimento econômico. Por isso o painel marca a quebra nos gráficos e calcula crescimento só dentro de cada série.
 
+#### CEMPRE × RAIS
+| | CEMPRE (IBGE) | RAIS (MTE) |
+|---|---|---|
+| O que mede | Pessoal ocupado total (inclui sócios e proprietários) | Vínculos formais de emprego em 31/12 |
+| Sigilo no município | Sim ("X") | Não (microdados públicos) |
+| Variáveis extras | Salários, unidades locais | Sexo, escolaridade, remuneração |
+| Anos no painel | 2019–2024 | 2019–2025 |
+
+No município, o painel usa a RAIS para preencher o que o CEMPRE omite por sigilo. A RAIS 2022 teve problemas de
+declaração na transição para o eSocial: interprete a variação daquele ano com cautela.
+
 #### Sigilo estatístico
 O IBGE omite valores ("X") quando poucas empresas permitiriam identificar informantes. Para Brasil e UF são usadas as
 tabelas desses níveis (quase sem sigilo); nos municípios, os totais exibidos são **valores mínimos**.

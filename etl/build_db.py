@@ -16,7 +16,7 @@ import pandas as pd
 
 RAIZ = Path(__file__).resolve().parents[1]
 RAW, PROC, DB = RAIZ / "data/raw", RAIZ / "data/processed", RAIZ / "db"
-VERSAO_ESQUEMA = "3.0.0"
+VERSAO_ESQUEMA = "3.1.0"
 VARS = ["unidades_locais", "pessoal_ocupado", "pessoal_assalariado", "salarios_mil_rs"]
 F_CEMPRE = "IBGE – Cadastro Central de Empresas (CEMPRE), tabelas 6450 e 9528"
 
@@ -56,6 +56,7 @@ def main():
     dim_ano["serie_cempre"] = dim_ano.ano.map(lambda a: "Tab. 6450 (até 2021)" if a <= 2021 else "Tab. 9528 (2022 em diante)")
     dim_ano["nota"] = dim_ano.ano.map(lambda a: "Quebra de série: nova metodologia do CEMPRE a partir de 2022" if a == 2022 else None)
     ipca = pd.read_csv(PROC / "ipca.csv")[["ano", "ipca_indice_medio"]]
+    gravar(con, ipca, "dim_ipca", "IBGE – IPCA (tab. 1737), média anual", "derivado")
     dim_ano = dim_ano.merge(ipca, on="ano", how="left")
     dim_ano["fator_real"] = dim_ano.ipca_indice_medio.iloc[-1] / dim_ano.ipca_indice_medio
     gravar(con, dim_ano, "dim_ano", "IBGE – metadados CEMPRE · IPCA (tab. 1737)", "derivado")
@@ -85,6 +86,16 @@ def main():
         agg_mun.groupby("ano")[["pib_mil_rs", "populacao"]].sum(min_count=1).reset_index(), on="ano", how="left")
     gravar(con, eb, "fato_economia_brasil", "IBGE – CEMPRE (total Brasil) · PIB e população (soma municipal)")
 
+    # ---------------- RAIS (opcional: gerado por etl/extrair_rais_basedosdados.py)
+    rais = PROC / "rais_criativa_municipio.csv"
+    if rais.exists():
+        F_RAIS = "RAIS/MTE – microdados via Base dos Dados (BigQuery)"
+        r = pd.read_csv(rais)
+        r = r[r.codigo_ibge.isin(mun.codigo_ibge)]
+        gravar(con, r, "fato_rais_municipio", F_RAIS)
+        rt = pd.read_csv(PROC / "rais_total_municipio.csv")
+        gravar(con, rt[rt.codigo_ibge.isin(mun.codigo_ibge)], "fato_rais_total_municipio", F_RAIS)
+
     org = PROC / "organizacoes.csv"
     if org.exists():
         o = pd.read_csv(org)
@@ -92,7 +103,7 @@ def main():
 
     con.commit()
     for t in ["dim_municipio", "dim_cnae_criativa", "fato_criativa_brasil", "fato_criativa_uf",
-              "fato_criativa_municipio", "fato_economia_municipio", "organizacao_criativa"]:
+              "fato_criativa_municipio", "fato_economia_municipio", "fato_rais_municipio", "organizacao_criativa"]:
         print(f"{t:26s} {con.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0]:>10,}".replace(",", "."))
     con.close()
 

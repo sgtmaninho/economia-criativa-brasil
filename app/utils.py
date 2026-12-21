@@ -95,14 +95,49 @@ def rotulo_rs() -> str:
 
 
 def aplicar_real(df: pd.DataFrame) -> pd.DataFrame:
-    """Converte colunas monetárias para R$ do último ano (IPCA médio anual), se a opção estiver ativa."""
+    """Converte colunas monetárias para R$ do último ano do CEMPRE (IPCA médio anual), se a opção estiver ativa."""
     if not em_reais() or "ano" not in df.columns:
         return df
-    fator = df.ano.map(anos_meta().set_index("ano").fator_real)
+    ipca = consultar("SELECT * FROM dim_ipca").set_index("ano").ipca_indice_medio
+    fator = ipca[ano_base()] / df.ano.map(ipca)
     df = df.copy()
-    for c in [c for c in df.columns if c.startswith(("salarios_mil_rs", "pib_mil_rs"))]:
+    for c in [c for c in df.columns if c.startswith(("salarios_mil_rs", "pib_mil_rs", "remuneracao_media_rs"))]:
         df[c] = df[c] * fator
     return df
+
+
+# ----------------------------------------------------------------- RAIS (trabalho formal)
+def tem_rais() -> bool:
+    try:
+        return int(consultar("SELECT COUNT(*) n FROM fato_rais_municipio").n.iloc[0]) > 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def rais() -> pd.DataFrame:
+    return consultar("SELECT * FROM vw_rais_municipio")
+
+
+def rais_total() -> pd.DataFrame:
+    return consultar("""SELECT t.*, m.nome_municipio, u.sigla_uf, u.nome_uf, u.regiao
+                        FROM fato_rais_total_municipio t JOIN dim_municipio m USING(codigo_ibge)
+                        JOIN dim_uf u USING(codigo_uf)""")
+
+
+def indicadores_rais(df: pd.DataFrame, chaves: list[str], total: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Agrega a RAIS por `chaves`; com `total`, calcula a participação no emprego formal."""
+    df = aplicar_real(df).assign(massa=lambda d: d.remuneracao_media_rs * d.vinculos_ativos)
+    g = df.groupby(chaves, as_index=False)[["estabelecimentos", "vinculos_ativos", "vinculos_feminino",
+                                            "vinculos_superior", "massa"]].sum(min_count=1)
+    g["pct_feminino"] = 100 * g.vinculos_feminino / g.vinculos_ativos
+    g["pct_superior"] = 100 * g.vinculos_superior / g.vinculos_ativos
+    g["remuneracao_media"] = g.massa / g.vinculos_ativos
+    if total is not None:
+        tk = [c for c in chaves if c in total.columns]
+        t = total.groupby(tk, as_index=False).vinculos_ativos.sum().rename(columns={"vinculos_ativos": "vinculos_total"})
+        g = g.merge(t, on=tk, how="left")
+        g["participacao_formal"] = 100 * g.vinculos_ativos / g.vinculos_total
+    return g
 
 
 def recorte() -> str:

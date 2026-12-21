@@ -152,6 +152,7 @@ def extrair_ipca(anos: list[int]):
     dados = baixar(f"{API}/t/1737/n1/all/v/2266/p/{per}/f/c")[1:]
     df = pd.DataFrame([{"ano": int(d["D3C"][:4]), "mes": int(d["D3C"][4:]), "ipca_indice": float(d["V"])} for d in dados])
     anual = df.groupby("ano").agg(ipca_indice_medio=("ipca_indice", "mean"), meses=("mes", "count")).reset_index()
+    anual = anual[anual.meses == 12]          # só anos completos
     anual.to_csv(PROC / "ipca.csv", index=False)
     print(f"ipca.csv: {len(anual)} anos")
 
@@ -173,7 +174,7 @@ def main():
         extrair_cempre(anos)
     extrair_cempre_agregado(anos, "n3", "cempre_uf.csv")
     extrair_cempre_agregado(anos, "n1", "cempre_brasil.csv")
-    extrair_ipca(anos)
+    extrair_ipca(anos + [anos[-1] + 1])     # +1: a RAIS pode ir um ano além do CEMPRE
     extrair_simples(5938, 37, [x for x in anos if x <= 2023], "pib_mil_rs", "pib_municipal.csv")
     extrair_simples(6579, 9324, [x for x in anos if x not in (2022, 2023)], "populacao", "populacao.csv")
     # 2022: Censo Demográfico (tabela 4709); 2023: sem estimativa oficial → repete o Censo 2022

@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 
-from utils import (nomes, COR_AREA, br, brl, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, indicadores,
+from utils import (indicadores_rais, rais, rais_total, tem_rais, pct as _pct, nomes, COR_AREA, br, brl, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, indicadores,
                    marca_quebra, nota, pct)
 
 cabecalho("Perfil Territorial", "Especialização, salários e trajetória da economia criativa em cada UF e município")
@@ -43,6 +43,22 @@ if escolha != "— toda a UF —" and cri.query("ano == @ano").sigilo.any():
     st.caption("⚠️ Parte das atividades deste município está sob sigilo estatístico do IBGE: os valores mostrados "
                "são mínimos, e um traço (–) significa **sem dado (sigilo)**, não zero.")
 
+if tem_rais():
+    rr = filtrar(rais(), areas, nucleo)
+    rr = rr.query("sigla_uf == @sigla") if escolha == "— toda a UF —" else rr.query("codigo_ibge == @cod")
+    if len(rr):
+        ano_r = ano if ano in set(rr.ano) else int(rr.ano.max())
+        tt = rais_total().query("ano == @ano_r")
+        tt = tt.query("sigla_uf == @sigla") if escolha == "— toda a UF —" else tt.query("codigo_ibge == @cod")
+        ir = indicadores_rais(rr.query("ano == @ano_r").assign(k=1), ["k"], tt.assign(k=1)).iloc[0]
+        st.markdown(f"**Trabalho formal (RAIS {ano_r}) – sem sigilo estatístico**")
+        kk = st.columns(5)
+        kk[0].metric("Vínculos formais", br(ir.vinculos_ativos))
+        kk[1].metric("Estabelecimentos", br(ir.estabelecimentos))
+        kk[2].metric("% do emprego formal local", _pct(ir.participacao_formal, 2))
+        kk[3].metric("% mulheres", _pct(ir.pct_feminino))
+        kk[4].metric("% superior completo", _pct(ir.pct_superior))
+
 e, d = st.columns(2)
 with e:
     st.subheader(f"Especialização por {nomes()['grupo']} (QL)")
@@ -68,9 +84,20 @@ if escolha == "— toda a UF —":
     m = indicadores(filtrar(criativa("municipio"), areas, nucleo).query("sigla_uf == @sigla and ano == @ano"),
                     economia("municipio").query("sigla_uf == @sigla and ano == @ano"), ["ano", "nome_municipio"])
     m = m[(m.pessoal_ocupado > 0) | (m.situacao == "sem dado (sigilo)")].sort_values("pessoal_ocupado", ascending=False)
-    st.dataframe(m[["nome_municipio", "situacao", "pessoal_ocupado", "unidades_locais", "participacao_emprego", "salario_medio",
+    cols = ["nome_municipio", "situacao", "pessoal_ocupado"]
+    if tem_rais():
+        rm = filtrar(rais(), areas, nucleo).query("sigla_uf == @sigla")
+        ar = ano if ano in set(rm.ano) else int(rm.ano.max())
+        rm = rm.query("ano == @ar").groupby("nome_municipio", as_index=False).vinculos_ativos.sum().rename(
+            columns={"vinculos_ativos": "vinculos_rais"})
+        m = m.merge(rm, on="nome_municipio", how="outer")
+        m["situacao"] = m.situacao.fillna("sem registro no CEMPRE")
+        m = m.sort_values(["pessoal_ocupado", "vinculos_rais"], ascending=False)
+        cols.append("vinculos_rais")
+    st.dataframe(m[cols + ["unidades_locais", "participacao_emprego", "salario_medio",
                     "ocupados_por_mil_hab"]], hide_index=True, width="stretch", height=380, column_config={
-        "nome_municipio": "Município", "situacao": "Situação do dado",
+        "nome_municipio": "Município", "situacao": "Situação do dado (CEMPRE)",
+        "vinculos_rais": st.column_config.NumberColumn("Vínculos formais (RAIS, sem sigilo)", format="localized"),
         "pessoal_ocupado": st.column_config.NumberColumn("Pessoal ocupado", format="localized"),
         "unidades_locais": st.column_config.NumberColumn("Unidades locais", format="localized"),
         "participacao_emprego": st.column_config.NumberColumn("% do emprego local", format="%.2f"),

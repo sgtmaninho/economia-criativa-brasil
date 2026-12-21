@@ -16,6 +16,7 @@ paginas = {
         st.Page("pages/1_Mapa.py", title="Mapa", icon="🗺️"),
         st.Page("pages/2_Setores.py", title="Setores criativos", icon="🎭"),
         st.Page("pages/3_Territorios.py", title="Territórios", icon="📍"),
+        st.Page("pages/9_Trabalho_formal.py", title="Trabalho formal (RAIS)", icon="👷"),
         st.Page("pages/4_Analise_economica.py", title="Análise econômica", icon="📈"),
     ],
     "Documentação": [

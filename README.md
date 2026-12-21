@@ -52,7 +52,7 @@ Fonte: IBGE – Cadastro Central de Empresas (CEMPRE) e SIIC 2013–2024 (Notas 
 | Somente atividades centrais | Usa a classificação central/periférica do IBGE (48 centrais, 24 periféricas) |
 | Valores | **R$ do último ano, corrigidos pelo IPCA (padrão)** · valores correntes |
 
-Municípios sob sigilo estatístico aparecem como **"sem dado (sigilo)"**, nunca como zero.
+Municípios sob sigilo estatístico no CEMPRE aparecem como **"sem dado (sigilo)"**, nunca como zero, e o painel mostra ao lado os **vínculos formais da RAIS**, que não têm sigilo. No mapa municipal, a RAIS é a fonte padrão.
 
 <table><tr>
 <td><img src="docs/img/shift_share.png" alt="Shift-share"><br><sub>Shift-share: efeitos nacional, estrutural e competitivo por UF</sub></td>
@@ -70,6 +70,7 @@ Municípios sob sigilo estatístico aparecem como **"sem dado (sigilo)"**, nunca
 | IBGE – PIB dos Municípios | 5938 | PIB a preços correntes (até 2023) |
 | IBGE – Estimativas de População / Censo 2022 | 6579, 4709 | Indicadores per capita |
 | IBGE – IPCA | 1737 | Deflator (valores reais) |
+| RAIS/MTE (microdados via Base dos Dados) | BigQuery | Vínculos formais, sexo, escolaridade e remuneração por município × CNAE, 2019–2025, sem sigilo |
 
 Os dados são **atualizados automaticamente** todo mês por um GitHub Actions: quando o IBGE publica um novo ano do CEMPRE, o workflow baixa, testa e publica.
 
@@ -83,6 +84,7 @@ streamlit run app/streamlit_app.py
 ```
 
 Para atualizar os dados direto do IBGE: `python etl/extrair_ibge.py --anos 2019-auto` e depois `python etl/build_db.py`.
+Para a RAIS (precisa de projeto no Google Cloud com BigQuery sandbox, gratuito): `python etl/extrair_rais_basedosdados.py --projeto SEU_PROJETO`.
 
 ### Publicação no Streamlit Community Cloud
 
