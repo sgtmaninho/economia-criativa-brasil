@@ -4,7 +4,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/) e [Vers
 
 ## [3.1.1] – 21/12/2026
 ### Alterado
-- Créditos corrigidos: concepção, dados e metodologia pela equipe do projeto; painel, versionamento e publicação por Edvaldo Pinto Maninho Júnior. Citação e licença sem autoria individual.
+- Créditos corrigidos: realização da Frente de Dados e Sistematização do OBEC (TED OBEC · IFB / SEC-MinC); extração e revisão dos dados pela equipe da Frente de Dados; painel, versionamento e publicação por Edvaldo Pinto Maninho Júnior.
+- Aviso de versão de trabalho (não é publicação oficial do OBEC/MinC).
 
 ## [3.1.0] – 21/12/2026
 ### Adicionado

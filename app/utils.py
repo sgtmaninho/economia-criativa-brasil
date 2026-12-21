@@ -22,7 +22,7 @@ RECORTES = {"SIIC": "SIIC/IBGE – 72 classes (oficial)", "TODOS": "SIIC + ampli
 CLASSIFS = {"SIIC": "Domínios culturais (SIIC)", "BDNEC": "4 áreas criativas (BDNEC)"}
 PALETA = ["#1B4F72", "#C0392B", "#D4AC0D", "#117A65", "#7D3C98", "#CA6F1E",
           "#2E86C1", "#5D6D7E", "#A93226", "#196F3D", "#6C3483", "#B9770E", "#148F77"]
-FONTE = "Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Elaboração: equipe do projeto."
+FONTE = "Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Elaboração: Frente de Dados e Sistematização – OBEC."
 VARS = ["unidades_locais", "pessoal_ocupado", "pessoal_assalariado", "salarios_mil_rs"]
 ANO_QUEBRA = 2022
 

@@ -5,7 +5,7 @@ from utils import (nomes, recorte, RECORTES, ANO_QUEBRA, aplicar_real, rotulo_rs
                    filtrar, filtros_laterais, indicadores, marca_quebra, nota, pct)
 
 cabecalho("Economia Criativa no Brasil",
-          "Banco de Dados Nacional sobre Economia Criativa · dados oficiais do IBGE e do MTE")
+          "Banco de Dados Nacional sobre Economia Criativa · Frente de Dados e Sistematização – OBEC · dados oficiais do IBGE e do MTE")
 
 ano, areas, nucleo = filtros_laterais()
 cri = filtrar(criativa("brasil"), areas, nucleo)
@@ -28,6 +28,7 @@ c2.metric("% do emprego total", pct(atual.participacao_emprego, 2), delta("parti
 c3.metric("Massa salarial", bilhoes(atual.salarios_mil_rs), delta("salarios_mil_rs"))
 c4.metric("Salário médio", brl(atual.salario_medio, 0), delta("salario_medio"))
 c5.metric("Empreendimentos", br(atual.unidades_locais), delta("unidades_locais"))
+st.caption("🛠️ Versão de trabalho em desenvolvimento – não constitui publicação oficial do OBEC nem do Ministério da Cultura.")
 st.caption(f"Recorte: {RECORTES[recorte()]}. Valores monetários em {rotulo_rs()}" + (", corrigidos pelo IPCA." if "de" in rotulo_rs() else "."))
 if ano == ANO_QUEBRA:
     st.caption("ℹ️ 2022 inicia nova série do CEMPRE; variações em relação a 2021 não são comparáveis.")

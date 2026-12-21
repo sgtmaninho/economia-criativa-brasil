@@ -20,8 +20,11 @@ O projeto busca apoiar pesquisadores, gestores públicos, estudantes e agentes c
 tratados com rigor metodológico (quebra de série, sigilo estatístico, valores reais) e prontos para uso.
 
 ### Créditos
-- **Concepção, dados e metodologia:** equipe do projeto Economia Criativa no Brasil.
+- **Realização:** Frente de Dados e Sistematização do Observatório Celso Furtado (OBEC) – TED OBEC · IFB / SEC-MinC.
+- **Extração, organização e revisão dos dados e filtros (SIIC, RAIS):** equipe da Frente de Dados (coordenação, revisão geral e bolsistas).
 - **Painel (Streamlit), versionamento e publicação:** Edvaldo Pinto Maninho Júnior.
+
+> 🛠️ Versão de trabalho em desenvolvimento – não constitui publicação oficial do OBEC nem do Ministério da Cultura.
 
 ### Dados
 Todos os números vêm de fontes oficiais e públicas do **IBGE**: Cadastro Central de Empresas (CEMPRE),
@@ -31,12 +34,13 @@ classificação central/periférica (ver *Metodologia e qualidade*).
 """)
 with d:
     st.markdown("### Como citar")
-    st.code(f"ECONOMIA criativa no Brasil: banco de dados e painel analítico (versão {versao}). [S. l.], 2026. "
+    st.code(f"OBSERVATÓRIO CELSO FURTADO (OBEC). Frente de Dados e Sistematização. Economia criativa no Brasil: "
+            f"banco de dados e painel analítico (versão {versao}, versão de trabalho). Brasília, 2026. "
             f"Dados: IBGE – CEMPRE {ini}–{fim} e RAIS/MTE. Disponível em: "
             f"https://economia-criativa-brasil.streamlit.app. Acesso em: dd mmm. aaaa.", language=None, wrap_lines=True)
     st.markdown("**BibTeX**")
     st.code(f"""@misc{{economiacriativabrasil2026,
-  author = {{{{Equipe do projeto Economia Criativa no Brasil}}}},
+  author = {{{{Observatório Celso Furtado (OBEC) -- Frente de Dados e Sistematização}}}},
   title  = {{Economia Criativa no Brasil: banco de dados e painel analítico}},
   year   = {{2026}},
   note   = {{Versão {versao}. Dados: IBGE -- CEMPRE {ini}--{fim}; RAIS/MTE}},

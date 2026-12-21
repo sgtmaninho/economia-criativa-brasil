@@ -4,7 +4,7 @@
   "identificador": "obec-bdnec",
   "versao": "3.1.0",
   "descricao": "Base integrada e documentada sobre a economia criativa no Brasil (setores, territórios, empreendimentos, trabalhadores e salários), construída com dados oficiais do IBGE.",
-  "publicador": "Equipe do projeto Economia Criativa no Brasil",
+  "publicador": "Frente de Dados e Sistematização – Observatório Celso Furtado (OBEC), TED OBEC · IFB / SEC-MinC",
   "ponto_de_contato": "https://github.com/sgtmaninho/economia-criativa-brasil",
   "palavras_chave": [
     "economia criativa",
@@ -100,7 +100,9 @@
   "alinhamento": "Recorte oficial idêntico ao do Sistema de Informações e Indicadores Culturais (SIIC/IBGE).",
   "historico_versoes": "Ver CHANGELOG.md",
   "creditos": {
-    "concepcao_dados_metodologia": "Equipe do projeto",
+    "realizacao": "Frente de Dados e Sistematização – OBEC",
+    "extracao_organizacao_revisao_dados": "Equipe da Frente de Dados (coordenação, revisão geral e bolsistas)",
     "painel_versionamento_publicacao": "Edvaldo Pinto Maninho Júnior"
-  }
+  },
+  "situacao": "Versão de trabalho em desenvolvimento – não constitui publicação oficial do OBEC nem do MinC"
 }
