@@ -133,7 +133,7 @@ with t4:
 with t5:
     st.markdown("A análise **shift-share** decompõe a variação do emprego criativo de cada UF em três efeitos: "
                 "**nacional** (quanto teria crescido acompanhando o emprego total do país), **estrutural** "
-                "(vantagem ou desvantagem por concentrar segmentos que crescem mais ou menos no Brasil) e "
+                "(vantagem ou desvantagem por concentrar atividades que crescem mais ou menos no Brasil) e "
                 "**regional/competitivo** (desempenho próprio da UF em cada segmento, além do esperado).")
     anos_all = sorted(criativa("brasil").ano.unique())
     ult = anos_all[-1]
@@ -187,5 +187,5 @@ with t5:
         "nacional": st.column_config.NumberColumn("Efeito nacional", format="localized"),
         "estrutural": st.column_config.NumberColumn("Efeito estrutural", format="localized"),
         "regional": st.column_config.NumberColumn("Efeito regional", format="localized")})
-    nota("Fonte: IBGE – CEMPRE. Setores = 13 segmentos criativos; crescimento nacional de referência = emprego total do Brasil. "
+    nota("Fonte: IBGE – CEMPRE. Setores = grupos da classificação escolhida (domínios do SIIC ou segmentos); crescimento nacional de referência = emprego total do Brasil. "
          "Valores de UF sob sigilo tratados como zero.")

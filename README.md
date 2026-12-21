@@ -15,17 +15,19 @@ Banco de dados relacional, documentado e versionado sobre a economia criativa br
 
 ## Principais números (2024)
 
+Recorte oficial: **72 classes CNAE 2.0 do Sistema de Informações e Indicadores Culturais (SIIC) do IBGE**.
+
 | Indicador | Valor |
 |---|---|
-| Pessoal ocupado na economia criativa | 2.073.359 |
-| Participação no emprego total | 3,05% |
-| Massa salarial anual | R$ 89,3 bilhões |
-| Salário médio mensal | R$ 5.136 (30% acima da média da economia) |
-| Crescimento real da massa salarial (2023→2024, IPCA) | +2,3% |
-| Empreendimentos (unidades locais) | 564.859 |
-| UF mais especializada | Santa Catarina (quociente locacional 1,83) |
+| Pessoal ocupado no setor cultural e criativo | 2.812.265 |
+| Participação no emprego total | 4,13% |
+| Massa salarial anual | R$ 118,2 bilhões |
+| Salário médio mensal | R$ 5.093 (29% acima da média da economia) |
+| Empreendimentos (unidades locais) | 818.948 |
+| Atividades centrais / periféricas (pessoal ocupado) | 1,57 milhão / 1,24 milhão |
+| UF mais especializada | Amazonas (quociente locacional 1,45) |
 
-Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Recorte: 36 classes CNAE 2.0 da taxonomia BDNEC v1.
+Fonte: IBGE – Cadastro Central de Empresas (CEMPRE) e SIIC 2013–2024 (Notas técnicas, Quadro 1).
 
 ## Painel
 
@@ -41,7 +43,16 @@ Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Recorte: 36 classes CNAE 
 | Downloads e insumos | CSVs no padrão brasileiro, banco SQLite e consulta SQL somente leitura |
 | Sobre e como citar | Autoria, citação (ABNT e BibTeX), licença |
 
-Todos os valores monetários podem ser vistos **em R$ do último ano (corrigidos pelo IPCA)** ou em valores correntes.
+### Filtros
+
+| Filtro | Opções |
+|---|---|
+| Recorte de atividades | **SIIC/IBGE – 72 classes (oficial, padrão)** · SIIC + ampliação BDNEC – 77 classes |
+| Classificar por | **Domínios culturais do SIIC (padrão)** · 4 áreas criativas e 13 segmentos (visão alternativa) |
+| Somente atividades centrais | Usa a classificação central/periférica do IBGE (48 centrais, 24 periféricas) |
+| Valores | **R$ do último ano, corrigidos pelo IPCA (padrão)** · valores correntes |
+
+Municípios sob sigilo estatístico aparecem como **"sem dado (sigilo)"**, nunca como zero.
 
 <table><tr>
 <td><img src="docs/img/shift_share.png" alt="Shift-share"><br><sub>Shift-share: efeitos nacional, estrutural e competitivo por UF</sub></td>
@@ -95,7 +106,9 @@ tests/               testes de integridade (pytest)
 ## Notas metodológicas
 
 - **Quebra de série em 2022:** o CEMPRE mudou de tabela e de cobertura; crescimento é calculado dentro de cada série.
-- **Sigilo estatístico:** dados de Brasil e UF vêm das tabelas desses níveis; valores municipais são mínimos.
+- **Recorte:** 72 classes do SIIC/IBGE, sem acréscimos nem retiradas; 5 classes de ampliação (confecção, calçados, P&D, pesquisa de mercado) ficam marcadas e fora do total oficial.
+- **Sigilo estatístico:** dados de Brasil e UF vêm das tabelas desses níveis; no município, "sem dado (sigilo)" nunca vira zero e valores parciais são mínimos.
+- **Ocupações:** filtro por ocupação (COD/CBO) previsto para a próxima fase, após validação da correspondência COD → CBO 2002.
 - **Cobertura:** o CEMPRE cobre empresas e organizações com CNPJ, ou seja, a economia criativa formal.
 - **Valores reais:** salários e PIB corrigidos pela média anual do IPCA (opção no painel); PIB municipal disponível até 2023.
 

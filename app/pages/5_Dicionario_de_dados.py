@@ -23,7 +23,7 @@ with tabs[1]:
       dim_uf [label="{dim_uf|codigo_uf (PK)\\lsigla_uf\\lnome_uf\\lregiao\\l}"];
       dim_municipio [label="{dim_municipio|codigo_ibge (PK)\\lnome_municipio\\lcodigo_uf (FK)\\l}"];
       dim_seg [label="{dim_segmento_criativo|id_segmento (PK)\\lsegmento\\larea\\l}"];
-      dim_cnae [label="{dim_cnae_criativa|cnae_classe (PK)\\ldescricao_cnae\\lid_segmento (FK)\\ltipo_vinculo\\l}"];
+      dim_cnae [label="{dim_cnae_criativa|cnae_classe (PK)\\ldescricao_cnae\\lrecorte\\latividade_siic\\ldominio_cultural\\lid_segmento (FK)\\l}"];
       dim_ano [label="{dim_ano|ano (PK)\\lserie_cempre\\l}"];
       fcb [label="{fato_criativa_brasil|ano, cnae_classe\\lunidades, ocupados,\\lassalariados, salários\\l}", fillcolor="#FDEBD0"];
       fcu [label="{fato_criativa_uf|ano, codigo_uf, cnae_classe\\l…\\l}", fillcolor="#FDEBD0"];

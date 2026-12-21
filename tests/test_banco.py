@@ -33,7 +33,7 @@ def test_integridade_referencial(con):
 
 def test_brasil_sem_sigilo_e_completo(con):
     anos = n(con, "SELECT COUNT(*) FROM dim_ano")
-    assert n(con, "SELECT COUNT(*) FROM fato_criativa_brasil") == 36 * anos
+    assert n(con, "SELECT COUNT(*) FROM fato_criativa_brasil") == n(con, "SELECT COUNT(*) FROM dim_cnae_criativa") * anos
     assert n(con, "SELECT SUM(sigilo) FROM fato_criativa_brasil") == 0
 
 
@@ -43,10 +43,11 @@ def test_criativa_menor_que_total(con):
 
 
 def test_participacao_plausivel(con):
-    # economia criativa formal entre 1% e 6% do pessoal ocupado
+    # setor cultural formal (recorte SIIC) entre 2% e 6% do pessoal ocupado
     df = pd.read_sql("""SELECT c.ano, SUM(c.pessoal_ocupado) * 100.0 / e.pessoal_ocupado p
-                        FROM fato_criativa_brasil c JOIN fato_economia_brasil e USING(ano) GROUP BY c.ano""", con)
-    assert df.p.between(1, 6).all()
+                        FROM fato_criativa_brasil c JOIN dim_cnae_criativa d USING(cnae_classe)
+                        JOIN fato_economia_brasil e USING(ano) WHERE d.recorte = 'SIIC' GROUP BY c.ano""", con)
+    assert df.p.between(2, 6).all()
 
 
 def test_assalariados_nao_excedem_ocupados(con):
@@ -55,7 +56,12 @@ def test_assalariados_nao_excedem_ocupados(con):
 
 def test_taxonomia():
     t = pd.read_csv(RAIZ / "data/raw/taxonomia_cnae_setores_criativos.csv")
-    assert t.cnae_classe.is_unique and len(t) == 36
+    assert t.cnae_classe.is_unique
+    siic = t[t.recorte == "SIIC"]
+    assert len(siic) == 72                                       # Quadro 1 das Notas técnicas do SIIC
+    assert (siic.atividade_siic == "Central").sum() == 48
+    assert (siic.atividade_siic == "Periférica").sum() == 24
+    assert t[t.recorte != "SIIC"].atividade_siic.isna().all()
     assert t.cnae_classe.str.match(r"^\d{2}\.\d{2}-\d$").all()
 
 

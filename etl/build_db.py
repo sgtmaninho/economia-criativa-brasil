@@ -16,7 +16,7 @@ import pandas as pd
 
 RAIZ = Path(__file__).resolve().parents[1]
 RAW, PROC, DB = RAIZ / "data/raw", RAIZ / "data/processed", RAIZ / "db"
-VERSAO_ESQUEMA = "2.1.0"
+VERSAO_ESQUEMA = "3.0.0"
 VARS = ["unidades_locais", "pessoal_ocupado", "pessoal_assalariado", "salarios_mil_rs"]
 F_CEMPRE = "IBGE – Cadastro Central de Empresas (CEMPRE), tabelas 6450 e 9528"
 
@@ -46,8 +46,9 @@ def main():
     mun = pd.read_csv(RAW / "municipios.csv").rename(columns={"nome": "nome_municipio"})
     gravar(con, mun[["codigo_ibge", "nome_municipio", "codigo_uf", "capital", "latitude", "longitude"]], "dim_municipio", "IBGE – Divisão Territorial Brasileira")
     tax = pd.read_csv(RAW / "taxonomia_cnae_setores_criativos.csv")
-    gravar(con, tax[["id_segmento", "segmento", "area"]].drop_duplicates(), "dim_segmento_criativo", "Taxonomia BDNEC v1", "derivado")
-    gravar(con, tax[["cnae_classe", "descricao_cnae", "id_segmento", "tipo_vinculo"]], "dim_cnae_criativa", "IBGE/CONCLA – CNAE 2.0 + Taxonomia BDNEC v1")
+    gravar(con, tax[["id_segmento", "segmento", "area"]].drop_duplicates(), "dim_segmento_criativo", "Visão alternativa BDNEC (4 áreas)", "derivado")
+    gravar(con, tax[["cnae_classe", "descricao_cnae", "recorte", "atividade_siic", "dominio_cultural", "id_segmento"]],
+           "dim_cnae_criativa", "IBGE – SIIC 2013–2024, Notas técnicas, Quadro 1 (72 classes) + ampliação BDNEC (5 classes)")
 
     cri_mun = pd.read_csv(PROC / "cempre_criativa.csv")
     anos = sorted(cri_mun.ano.unique())

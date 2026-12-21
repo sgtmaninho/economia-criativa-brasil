@@ -1,46 +1,54 @@
-# Taxonomia da Economia Criativa – BDNEC v1 (proposta)
+# Recorte de atividades – SIIC/IBGE + ampliação BDNEC
 
-**Status:** proposta do autor, aberta a validação por especialistas e pela coordenação do SNIIC · 19/12/2026
+**Versão 3.0 · 21/12/2026**
 
-## 1. Estrutura
+## 1. Recorte oficial: SIIC/IBGE (72 classes)
 
-A taxonomia tem três níveis, do mais agregado ao mais detalhado:
+O banco adota como recorte oficial as **72 classes CNAE 2.0** definidas pelo IBGE no **Sistema de Informações e
+Indicadores Culturais (SIIC) 2013–2024** – *Notas técnicas*, Quadro 1 (p. 15). Nenhum código foi acrescentado ou
+retirado. É o mesmo recorte usado pelo IBGE no CEMPRE, na Demografia das Empresas e no estudo dos MEI.
 
-```
-Área (4)  →  Segmento (13)  →  Classe CNAE 2.0 (36)
-```
+Cada classe tem **um único domínio cultural** e é classificada como:
 
-| Área | Segmentos |
+- **Central** (48 classes): atividades cuja finalidade principal é cultural ou criativa;
+- **Periférica** (24 classes): equipamentos e materiais de apoio – impressão, fabricação de eletrônicos,
+  telecomunicações, comércio de informática, desenvolvimento de software, hospedagem de dados.
+
+| Domínio cultural (SIIC) | Classes |
 |---|---|
-| Consumo | Publicidade e Marketing · Arquitetura · Design · Moda |
-| Cultura | Expressões Culturais · Patrimônio e Artes · Música · Artes Cênicas |
-| Mídias | Editorial · Audiovisual |
-| Tecnologia | TIC · Pesquisa e Desenvolvimento |
+| A. Patrimônio natural e cultural | 2 |
+| B. Apresentações artísticas e celebrações | 8 |
+| C. Artes visuais e artesanato | 5 |
+| D. Livro e imprensa | 11 |
+| E. Mídias audiovisuais e interativas | 13 |
+| F. Design e serviços criativos | 5 |
+| H. Esportes e recreação | 2 |
+| Educação e capacitação | 2 |
+| Equipamentos e materiais de apoio (periféricas) | 24 |
 
-A organização em quatro áreas segue a lógica de cadeia de valor usada nos mapeamentos nacionais da indústria criativa e é compatível com as categorias de domínio cultural da UNESCO (Framework for Cultural Statistics).
+## 2. Ampliação BDNEC (5 classes, fora do total oficial)
 
-## 2. Tipo de vínculo
+| CNAE | Descrição | Motivo |
+|---|---|---|
+| 14.12-6 | Confecção de peças do vestuário, exceto roupas íntimas | Moda (presente em mapeamentos da indústria criativa) |
+| 15.31-9 | Fabricação de calçados de couro | Moda |
+| 72.10-0 | P&D em ciências físicas e naturais | Pesquisa e desenvolvimento |
+| 72.20-7 | P&D em ciências sociais e humanas | Pesquisa e desenvolvimento |
+| 73.20-3 | Pesquisas de mercado e de opinião pública | Publicidade e marketing |
 
-- **Nuclear:** a atividade tem a criação simbólica como finalidade principal (ex.: 90.01-9 Artes cênicas).
-- **Relacionada:** a atividade depende fortemente de insumo criativo, mas inclui produção industrial ou comercial (ex.: 14.12-6 Confecção do vestuário).
+Essas classes só entram quando o recorte "SIIC + ampliação" é escolhido, sempre identificadas.
+Em 2024 elas somam cerca de 638 mil ocupados.
 
-Os indicadores podem ser calculados com ou sem as atividades relacionadas (filtro "Somente atividades nucleares" no painel).
+## 3. Visão alternativa: 4 áreas e 13 segmentos
 
-## 3. Articulação com o SNIIC
+Para comparação com mapeamentos da indústria criativa, cada classe também tem um segmento na visão
+alternativa (Consumo, Cultura, Mídias, Tecnologia). A equivalência completa classe × domínio × área está
+em `data/raw/taxonomia_cnae_setores_criativos.csv` e na página *Metodologia e qualidade*.
 
-| Elemento da taxonomia | Correspondência prevista no SNIIC |
-|---|---|
-| Segmento / área | Linguagens e setores culturais dos cadastros (Mapas Culturais) |
-| Município (código IBGE) | Recorte territorial padrão dos indicadores culturais |
-| Organização criativa | Agentes e espaços culturais cadastrados |
-| Indicadores de trabalho e renda | Eixo econômico do sistema de indicadores culturais |
+## 4. Pendências
 
-**Pendências para validação:**
-1. Confirmar com o SNIIC a lista oficial de linguagens para fazer a tabela de equivalência segmento ↔ linguagem.
-2. Decidir sobre a inclusão de Biotecnologia (presente em alguns mapeamentos, discutível no escopo das políticas culturais).
-3. Avaliar a inclusão de classes de comércio (livrarias, lojas de instrumentos) como "relacionadas".
-4. Fase 2: recorte por ocupação (CBO) para captar profissionais criativos em empresas não criativas.
+1. **Ocupações:** o SIIC define 50 ocupações culturais na COD (pesquisas domiciliares). A RAIS usa CBO 2002;
+   o filtro por ocupação depende da correspondência COD → CBO 2002, ainda a validar.
+2. **Domínio G** (turismo, no marco da UNESCO) não tem classes no recorte de atividades do SIIC.
 
-## 4. Tabela completa
-
-A lista completa das 36 classes está em `data/raw/taxonomia_cnae_setores_criativos.csv` e na página *Setores criativos* do painel.
+Fonte: IBGE. *Sistema de Informações e Indicadores Culturais 2013–2024: notas técnicas*. Rio de Janeiro: IBGE, 2025.

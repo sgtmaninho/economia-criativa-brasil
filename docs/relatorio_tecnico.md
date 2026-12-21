@@ -1,4 +1,4 @@
-# Relatório Técnico das Bases de Dados – BDNEC v2.1.0
+# Relatório Técnico das Bases de Dados – BDNEC v3.0.0
 
 **19/12/2026**
 
@@ -16,6 +16,7 @@ Documentar as fontes do Banco de Dados Nacional sobre Economia Criativa, avaliar
 | Estimativas de População | IBGE | 6579 | População residente estimada (9324) | Município | 2019–2021, 2024 |
 | Censo Demográfico 2022 | IBGE | 4709 | População residente (93) | Município | 2022 (repetido em 2023) |
 | IPCA | IBGE | 1737 | Número-índice (2266), média anual | Brasil | 2019–2024 |
+| SIIC – Notas técnicas 2013–2024 | IBGE | – | Recorte de 72 classes CNAE, domínio e central/periférica (Quadro 1) | Classe | 2025 |
 | Divisão Territorial Brasileira e CNAE 2.0 | IBGE/CONCLA | – | Códigos e descrições | – | Vigentes |
 
 A extração é automatizada pela API SIDRA (`etl/extrair_ibge.py`), com consultas por UF e ano para respeitar o limite de 100 mil valores por requisição, cache local e tratamento das convenções do IBGE ("-" = zero, "X" = sigilo).
@@ -27,8 +28,8 @@ A extração é automatizada pela API SIDRA (`etl/extrair_ibge.py`), com consult
 | Integridade referencial | Sem violações | Chaves estrangeiras e teste automatizado |
 | Consistência interna | Emprego criativo < emprego total; assalariados ≤ ocupados | Testes e página *Metodologia e qualidade* |
 | Completude – Brasil | 100% (sem sigilo) | Teste automatizado |
-| Completude – UF | 14% dos registros com algum sigilo | Indicador exibido no painel |
-| Completude – município | 73% dos registros com algum sigilo | Totais municipais tratados como valores mínimos |
+| Completude – UF | 17% dos registros com algum sigilo | Indicador exibido no painel |
+| Completude – município | 72% dos registros com algum sigilo | "Sem dado (sigilo)" nunca vira zero; parciais = valores mínimos |
 | Rastreabilidade | Toda carga registrada | Tabela `meta_carga` |
 
 ## 4. Limitações
@@ -39,7 +40,7 @@ A extração é automatizada pela API SIDRA (`etl/extrair_ibge.py`), com consult
 4. **Sigilo estatístico:** limita análises municipais finas, sobretudo em municípios pequenos.
 5. **Salário médio estimado:** usa o pessoal assalariado em 31/12 como aproximação do assalariado médio.
 6. **Deflator único:** valores reais usam o IPCA médio anual; não há deflator específico do setor criativo.
-7. **Taxonomia em validação:** proposta v1, a validar com o SNIIC.
+7. **Ocupações:** sem filtro por ocupação até a validação da correspondência COD → CBO 2002.
 
 ## 5. Possibilidades de uso
 
@@ -50,7 +51,7 @@ A extração é automatizada pela API SIDRA (`etl/extrair_ibge.py`), com consult
 
 ## 6. Próximos passos
 
-1. Validar a taxonomia com o SNIIC.
+1. Incluir o filtro por ocupação (COD/CBO) após validação da correspondência.
 2. Integrar a RAIS (gênero, escolaridade, ocupações CBO) via Base dos Dados.
 3. Integrar organizações criativas (Rede Cultura Viva, Mapas Culturais, Mapa das OSCs).
 4. Incluir o PIB de 2024 quando divulgado (a atualização automática cuida disso).

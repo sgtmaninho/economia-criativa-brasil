@@ -26,8 +26,9 @@ produtores dos dados.
 
 ### Dados
 Todos os números vêm de fontes oficiais e públicas do **IBGE**: Cadastro Central de Empresas (CEMPRE),
-PIB dos Municípios, Estimativas de População, Censo 2022 e IPCA. A seleção de atividades criativas segue a
-taxonomia BDNEC v1 (36 classes CNAE 2.0), descrita em *Metodologia e qualidade*.
+PIB dos Municípios, Estimativas de População, Censo 2022 e IPCA. O recorte de atividades é o do
+**Sistema de Informações e Indicadores Culturais (SIIC/IBGE)**: 72 classes CNAE 2.0, com domínio cultural e
+classificação central/periférica (ver *Metodologia e qualidade*).
 """)
 with d:
     st.markdown("### Como citar")

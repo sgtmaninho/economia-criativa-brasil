@@ -12,11 +12,19 @@ t1, t2, t3, t4 = st.tabs(["Metodologia", "Fontes", "Qualidade", "Histórico de c
 
 with t1:
     st.markdown("""
-#### Recorte da economia criativa
-A economia criativa é medida pelas **36 classes CNAE 2.0** da taxonomia BDNEC v1, agrupadas em **13 segmentos** e
-**4 áreas** (Consumo, Cultura, Mídias e Tecnologia). Cada classe é marcada como *nuclear* (finalidade criativa principal)
-ou *relacionada* (dependente de insumo criativo, como confecção e calçados). Os indicadores podem ser calculados com ou
-sem as relacionadas.
+#### Recorte de atividades (oficial: SIIC/IBGE)
+O recorte padrão são as **72 classes CNAE 2.0 do Sistema de Informações e Indicadores Culturais (SIIC) do IBGE**
+(Notas técnicas 2013–2024, Quadro 1), sem acréscimos nem retiradas. Cada classe tem **um único domínio cultural** e é
+classificada pelo IBGE como **central** (48 classes) ou **periférica** (24 classes: equipamentos e materiais de apoio,
+como impressão, telecomunicações, informática e software).
+
+**Ampliação BDNEC (opcional):** 5 classes fora do SIIC – confecção (14.12-6), calçados de couro (15.31-9),
+P&D (72.10-0 e 72.20-7) e pesquisa de mercado (73.20-3). Ficam **marcadas e fora do total oficial**; só entram
+quando o recorte "SIIC + ampliação" é escolhido.
+
+**Classificações disponíveis:** domínios culturais do SIIC (padrão) ou a visão alternativa em 4 áreas
+(Consumo, Cultura, Mídias, Tecnologia) e 13 segmentos. A tabela de equivalência classe × domínio × área está abaixo e
+em *Downloads*.
 
 #### Indicadores
 | Indicador | Fórmula |
@@ -37,6 +45,10 @@ sem as relacionadas.
 Salários e PIB podem ser exibidos em **R$ do último ano da série**, corrigidos pela média anual do IPCA número-índice
 (IBGE, tabela 1737). A média anual é usada porque salários e PIB são fluxos acumulados ao longo do ano.
 
+#### Ano de referência para comparações
+Para comparar com indicadores de ano-base **2023** (como o IMTC V10.1), selecione 2023 na barra lateral. Séries que
+atravessam 2021–2022 não são diretamente comparáveis (ver quebra de série abaixo).
+
 #### Quebra de série em 2022
 O IBGE passou a divulgar o CEMPRE em nova tabela (9528) a partir de 2022, com mudança de cobertura do cadastro.
 O número de unidades locais criativas salta de 271 mil (2021) para 460 mil (2022), o que reflete a metodologia e não
@@ -46,6 +58,14 @@ crescimento econômico. Por isso o painel marca a quebra nos gráficos e calcula
 O IBGE omite valores ("X") quando poucas empresas permitiriam identificar informantes. Para Brasil e UF são usadas as
 tabelas desses níveis (quase sem sigilo); nos municípios, os totais exibidos são **valores mínimos**.
 """)
+
+    st.markdown("#### Equivalência: classe CNAE × domínio do SIIC × área alternativa")
+    eq = consultar("""SELECT c.cnae_classe AS "CNAE 2.0", c.descricao_cnae AS "Descrição", c.recorte AS "Recorte",
+                             c.atividade_siic AS "Atividade (SIIC)", c.dominio_cultural AS "Domínio (SIIC)",
+                             s.area AS "Área (BDNEC)", s.segmento AS "Segmento (BDNEC)"
+                      FROM dim_cnae_criativa c JOIN dim_segmento_criativo s USING(id_segmento)
+                      ORDER BY c.recorte DESC, c.dominio_cultural, c.cnae_classe""")
+    st.dataframe(eq, hide_index=True, width="stretch", height=420)
 
 with t2:
     st.dataframe(pd.DataFrame(meta["fontes"]), hide_index=True, width="stretch")
@@ -76,8 +96,8 @@ with t3:
     st.markdown("**Limitações**")
     st.markdown("""
 - **Cobertura:** o CEMPRE cobre empresas e organizações com CNPJ; trabalho informal e autônomo sem CNPJ fica de fora.
-- **Atividade principal:** cada unidade entra pela CNAE principal; profissionais criativos em empresas de outros setores não são captados (recorte por ocupação – CBO – previsto na fase 2).
-- **Taxonomia em validação:** a lista de CNAEs é proposta v1 e pode mudar após validação com o SNIIC.
+- **Atividade principal:** cada unidade entra pela CNAE principal; profissionais criativos em empresas de outros setores não são captados.
+- **Ocupações (fase 2):** o SIIC define 50 ocupações culturais na COD (pesquisas domiciliares); a RAIS usa a CBO 2002. O filtro por ocupação entra quando a correspondência COD → CBO 2002 estiver validada.
 - **Deflator único:** o IPCA mede a inflação ao consumidor; não há deflator setorial específico para a economia criativa.
 - **População 2022–2023:** usa o Censo 2022, que difere das estimativas anteriores.
 """)

@@ -49,8 +49,11 @@ else:
     df = indicadores(cri, economia("municipio").query("ano == @ano"),
                      ["ano", "codigo_ibge", "nome_municipio", "sigla_uf", "latitude", "longitude"])
     df["ql"] = df.participacao_emprego / pb
+    sem_dado = df[df.situacao == "sem dado (sigilo)"]
     df = df[df.pessoal_ocupado > 0]
-    minimo = st.slider("Mostrar municípios com pelo menos N ocupados criativos", 0, 2000, 50, 50)
+    c1, c2 = st.columns([3, 1])
+    minimo = c1.slider("Mostrar municípios com pelo menos N ocupados criativos", 0, 2000, 50, 50)
+    ver_sigilo = c2.checkbox("Mostrar municípios sem dado (sigilo)", value=True)
     df = df[df.pessoal_ocupado >= minimo]
     fig = px.scatter_map(df, lat="latitude", lon="longitude", size="pessoal_ocupado", color=campo,
                          color_continuous_scale=escala, size_max=40, zoom=3.2, center={"lat": -14.5, "lon": -52},
@@ -60,8 +63,14 @@ else:
                          labels={campo: nome_ind, "pessoal_ocupado": "Ocupados", "participacao_emprego": "% do emprego",
                                  "ql": "QL"}, map_style="carto-positron",
                          range_color=[0, 3] if campo == "ql" else None)
+    if ver_sigilo and len(sem_dado):
+        fig.add_scattermap(lat=sem_dado.latitude, lon=sem_dado.longitude, mode="markers", name="Sem dado (sigilo)",
+                           marker=dict(size=6, color="#95A5A6", opacity=0.8),
+                           text=sem_dado.nome_municipio + " (" + sem_dado.sigla_uf + "): sem dado – sigilo estatístico",
+                           hoverinfo="text")
+        fig.update_layout(legend=dict(orientation="h", y=0.02, x=0.01, bgcolor="rgba(255,255,255,0.8)"))
     st.plotly_chart(estilo(fig, 660, False).update_layout(margin=dict(t=0, b=0, l=0, r=0)), width="stretch")
     sig = cri.sigilo.mean()
-    nota(f"{br(len(df))} municípios exibidos. Tamanho do círculo = pessoal ocupado criativo. "
+    nota(f"{br(len(df))} municípios com dado e {br(len(sem_dado))} sem dado (sigilo, em cinza). Tamanho do círculo = pessoal ocupado criativo. "
          f"Atenção: {br(100 * sig, 0)}% das combinações município × atividade têm algum valor omitido por sigilo "
          f"estatístico do IBGE, por isso os totais municipais são valores mínimos.")

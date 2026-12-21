@@ -1,7 +1,9 @@
 -- =====================================================================
 -- Banco de Dados Nacional sobre Economia Criativa (BDNEC)
 -- Esquema relacional (modelo estrela) – SQLite / compatível com PostgreSQL
--- Versão do esquema: 2.1.0
+-- Versão do esquema: 3.0.0
+-- Recorte oficial: 72 classes CNAE 2.0 do SIIC/IBGE (Notas técnicas 2013–2024, Quadro 1)
+-- + 5 classes de ampliação do BDNEC, marcadas e fora do total oficial
 -- Fontes: IBGE – CEMPRE (tab. 6450 e 9528), PIB dos Municípios (tab. 5938),
 --         Estimativas de População (tab. 6579), Censo 2022 (tab. 4709), IPCA (tab. 1737)
 -- =====================================================================
@@ -33,10 +35,12 @@ CREATE TABLE IF NOT EXISTS dim_segmento_criativo (
 );
 
 CREATE TABLE IF NOT EXISTS dim_cnae_criativa (
-    cnae_classe    TEXT PRIMARY KEY,
-    descricao_cnae TEXT NOT NULL,
-    id_segmento    TEXT NOT NULL REFERENCES dim_segmento_criativo(id_segmento),
-    tipo_vinculo   TEXT NOT NULL CHECK (tipo_vinculo IN ('nuclear','relacionada'))
+    cnae_classe      TEXT PRIMARY KEY,
+    descricao_cnae   TEXT NOT NULL,
+    recorte          TEXT NOT NULL CHECK (recorte IN ('SIIC','Ampliação BDNEC')),
+    atividade_siic   TEXT CHECK (atividade_siic IN ('Central','Periférica')),   -- nulo na ampliação
+    dominio_cultural TEXT NOT NULL,                                              -- domínio do SIIC/IBGE
+    id_segmento      TEXT NOT NULL REFERENCES dim_segmento_criativo(id_segmento) -- visão alternativa (4 áreas)
 );
 
 CREATE TABLE IF NOT EXISTS dim_ano (
@@ -133,7 +137,7 @@ CREATE INDEX IF NOT EXISTS ix_fcu_cnae   ON fato_criativa_uf(cnae_classe);
 
 CREATE VIEW IF NOT EXISTS vw_criativa_uf AS
 SELECT f.ano, u.codigo_uf, u.sigla_uf, u.nome_uf, u.regiao,
-       f.cnae_classe, c.descricao_cnae, c.tipo_vinculo, s.id_segmento, s.segmento, s.area,
+       f.cnae_classe, c.descricao_cnae, c.recorte, c.atividade_siic, c.dominio_cultural, s.id_segmento, s.segmento, s.area,
        f.unidades_locais, f.pessoal_ocupado, f.pessoal_assalariado, f.salarios_mil_rs, f.sigilo
 FROM fato_criativa_uf f
 JOIN dim_uf u USING (codigo_uf)
@@ -143,7 +147,7 @@ JOIN dim_segmento_criativo s USING (id_segmento);
 CREATE VIEW IF NOT EXISTS vw_criativa_municipio AS
 SELECT f.ano, m.codigo_ibge, m.nome_municipio, u.sigla_uf, u.nome_uf, u.regiao, m.capital,
        m.latitude, m.longitude,
-       f.cnae_classe, c.descricao_cnae, c.tipo_vinculo, s.id_segmento, s.segmento, s.area,
+       f.cnae_classe, c.descricao_cnae, c.recorte, c.atividade_siic, c.dominio_cultural, s.id_segmento, s.segmento, s.area,
        f.unidades_locais, f.pessoal_ocupado, f.pessoal_assalariado, f.salarios_mil_rs, f.sigilo
 FROM fato_criativa_municipio f
 JOIN dim_municipio m USING (codigo_ibge)
@@ -152,7 +156,7 @@ JOIN dim_cnae_criativa c USING (cnae_classe)
 JOIN dim_segmento_criativo s USING (id_segmento);
 
 CREATE VIEW IF NOT EXISTS vw_criativa_brasil AS
-SELECT f.ano, f.cnae_classe, c.descricao_cnae, c.tipo_vinculo, s.id_segmento, s.segmento, s.area,
+SELECT f.ano, f.cnae_classe, c.descricao_cnae, c.recorte, c.atividade_siic, c.dominio_cultural, s.id_segmento, s.segmento, s.area,
        f.unidades_locais, f.pessoal_ocupado, f.pessoal_assalariado, f.salarios_mil_rs
 FROM fato_criativa_brasil f
 JOIN dim_cnae_criativa c USING (cnae_classe)
@@ -163,10 +167,12 @@ CREATE VIEW IF NOT EXISTS vw_indicadores_uf AS
 WITH cri AS (
   SELECT ano, codigo_uf, SUM(unidades_locais) ul, SUM(pessoal_ocupado) po,
          SUM(pessoal_assalariado) pa, SUM(salarios_mil_rs) sal
-  FROM fato_criativa_uf GROUP BY ano, codigo_uf
+  FROM fato_criativa_uf JOIN dim_cnae_criativa USING (cnae_classe)
+  WHERE recorte = 'SIIC' GROUP BY ano, codigo_uf
 ), br AS (
   SELECT b.ano, SUM(c.pessoal_ocupado) * 1.0 / b.pessoal_ocupado AS part_br
-  FROM fato_criativa_brasil c JOIN fato_economia_brasil b USING (ano) GROUP BY b.ano
+  FROM fato_criativa_brasil c JOIN dim_cnae_criativa d USING (cnae_classe) JOIN fato_economia_brasil b USING (ano)
+  WHERE d.recorte = 'SIIC' GROUP BY b.ano
 )
 SELECT cri.ano, u.sigla_uf, u.nome_uf, u.regiao,
        cri.ul AS unidades_locais_criativas,
@@ -183,8 +189,23 @@ JOIN dim_uf u USING (codigo_uf)
 JOIN fato_economia_uf e ON e.ano = cri.ano AND e.codigo_uf = cri.codigo_uf
 JOIN br ON br.ano = cri.ano;
 
+-- Indicadores por domínio cultural do SIIC (recorte oficial)
+CREATE VIEW IF NOT EXISTS vw_indicadores_dominio AS
+SELECT c.ano, d.dominio_cultural, d.atividade_siic,
+       SUM(c.unidades_locais) AS unidades_locais,
+       SUM(c.pessoal_ocupado) AS pessoal_ocupado,
+       SUM(c.salarios_mil_rs) AS salarios_mil_rs,
+       ROUND(1000.0 * SUM(c.salarios_mil_rs) / NULLIF(SUM(c.pessoal_assalariado) * 13, 0), 2) AS salario_medio_rs,
+       ROUND(100.0 * SUM(c.pessoal_ocupado) / MAX(e.pessoal_ocupado), 3) AS participacao_emprego_pct
+FROM fato_criativa_brasil c
+JOIN dim_cnae_criativa d USING (cnae_classe)
+JOIN fato_economia_brasil e USING (ano)
+WHERE d.recorte = 'SIIC'
+GROUP BY c.ano, d.dominio_cultural, d.atividade_siic;
+
+-- Visão alternativa: 4 áreas e 13 segmentos (inclui a ampliação, identificada por recorte)
 CREATE VIEW IF NOT EXISTS vw_indicadores_segmento AS
-SELECT c.ano, s.area, s.segmento,
+SELECT c.ano, s.area, s.segmento, d.recorte,
        SUM(c.unidades_locais) AS unidades_locais,
        SUM(c.pessoal_ocupado) AS pessoal_ocupado,
        SUM(c.salarios_mil_rs) AS salarios_mil_rs,
@@ -194,4 +215,4 @@ FROM fato_criativa_brasil c
 JOIN dim_cnae_criativa d USING (cnae_classe)
 JOIN dim_segmento_criativo s USING (id_segmento)
 JOIN fato_economia_brasil e USING (ano)
-GROUP BY c.ano, s.area, s.segmento;
+GROUP BY c.ano, s.area, s.segmento, d.recorte;

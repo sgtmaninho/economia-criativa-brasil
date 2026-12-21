@@ -3,7 +3,7 @@ Extração OFICIAL – IBGE (API SIDRA)
 
   * CEMPRE – Cadastro Central de Empresas (tabelas 6450 e 9528):
       unidades locais, pessoal ocupado total, pessoal assalariado e salários
-      por município × classe CNAE 2.0 (36 classes criativas + total da economia)
+      por município × classe CNAE 2.0 (72 classes SIIC + 5 de ampliação + total da economia)
   * PIB dos Municípios (tabela 5938) – PIB a preços correntes
   * População residente estimada (tabela 6579)
 
@@ -72,10 +72,13 @@ def cempre_uf_ano(uf: int, ano: int, cat_ids: dict[str, int]) -> pd.DataFrame:
         dados = json.loads(cache.read_text())
     else:
         dados = []
+        todas = [CAT_TOTAL] + list(cat_ids.values())
+        lotes = [todas[i:i + 40] for i in range(0, len(todas), 40)]
         for vs in (["706", "707"], ["708", "662"]):   # limite SIDRA: 100 mil valores por consulta
-            url = (f"{API}/t/{tabela_cempre(ano)}/n6/in%20n3%20{uf}/v/{','.join(vs)}"
-                   f"/p/{ano}/c{CLASSIF_CNAE}/{cats}/f/c")
-            dados += baixar(url)[1:]  # 1ª linha = cabeçalho
+            for lote in lotes:
+                url = (f"{API}/t/{tabela_cempre(ano)}/n6/in%20n3%20{uf}/v/{','.join(vs)}"
+                       f"/p/{ano}/c{CLASSIF_CNAE}/{','.join(map(str, lote))}/f/c")
+                dados += baixar(url)[1:]  # 1ª linha = cabeçalho
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(dados))
     linhas = []
@@ -92,7 +95,7 @@ def extrair_cempre(anos: list[int]):
     ufs = pd.read_csv(RAIZ / "data/raw/estados.csv", encoding="utf-8-sig").codigo_uf.tolist()
     tarefas = [(uf, ano) for ano in anos for uf in ufs]
     partes = []
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with ThreadPoolExecutor(max_workers=6) as ex:
         futs = {ex.submit(cempre_uf_ano, uf, ano, cat_ids): (uf, ano) for uf, ano in tarefas}
         for i, f in enumerate(as_completed(futs), 1):
             partes.append(f.result())

@@ -11,13 +11,15 @@ dim_municipio,codigo_uf,INTEGER,sim,FK→dim_uf,UF do município,53,IBGE – DTB
 dim_municipio,capital,INTEGER,sim,,Indica capital,0 = não; 1 = sim,IBGE,
 dim_municipio,latitude,REAL,não,,Latitude da sede,"-15,7795",IBGE,
 dim_municipio,longitude,REAL,não,,Longitude da sede,"-47,9297",IBGE,
-dim_segmento_criativo,id_segmento,TEXT,sim,PK,Código do segmento,AUD,Taxonomia BDNEC v1,Setor cultural/criativo
-dim_segmento_criativo,segmento,TEXT,sim,,Nome do segmento,Audiovisual,Taxonomia BDNEC v1,Setor cultural/criativo
-dim_segmento_criativo,area,TEXT,sim,,Grande área,Consumo | Cultura | Mídias | Tecnologia,Taxonomia BDNEC v1,Setor cultural/criativo
-dim_cnae_criativa,cnae_classe,TEXT,sim,PK,Classe CNAE 2.0 criativa,59.11-1,IBGE/CONCLA,Classificação de atividades
+dim_segmento_criativo,id_segmento,TEXT,sim,PK,Código do segmento,AUD,Visão alternativa BDNEC,Visão alternativa
+dim_segmento_criativo,segmento,TEXT,sim,,Nome do segmento,Audiovisual,Visão alternativa BDNEC,Visão alternativa
+dim_segmento_criativo,area,TEXT,sim,,Grande área,Consumo | Cultura | Mídias | Tecnologia,Visão alternativa BDNEC,Visão alternativa
+dim_cnae_criativa,cnae_classe,TEXT,sim,PK,Classe CNAE 2.0 cultural/criativa,59.11-1,IBGE/CONCLA,Classificação de atividades
 dim_cnae_criativa,descricao_cnae,TEXT,sim,,Descrição oficial da classe,Atividades de produção cinematográfica...,IBGE/CONCLA,
-dim_cnae_criativa,id_segmento,TEXT,sim,FK→dim_segmento_criativo,Segmento da classe,AUD,Taxonomia BDNEC v1,
-dim_cnae_criativa,tipo_vinculo,TEXT,sim,,Pertencimento à economia criativa,nuclear | relacionada,Taxonomia BDNEC v1,
+dim_cnae_criativa,id_segmento,TEXT,sim,FK→dim_segmento_criativo,Segmento na visão alternativa (4 áreas),AUD,Visão alternativa BDNEC,
+dim_cnae_criativa,recorte,TEXT,sim,,Recorte a que a classe pertence,SIIC | Ampliação BDNEC,IBGE – SIIC 2013–2024 (Quadro 1),Recorte oficial
+dim_cnae_criativa,atividade_siic,TEXT,não,,Classificação do IBGE: atividade central ou periférica (nulo na ampliação),Central | Periférica,IBGE – SIIC 2013–2024 (Quadro 1),Central/periférica
+dim_cnae_criativa,dominio_cultural,TEXT,sim,,Domínio cultural do SIIC (um por classe),E. Mídias audiovisuais e interativas,IBGE – SIIC 2013–2024 (Quadro 1),Domínio cultural
 dim_ano,ano,INTEGER,sim,PK,Ano de referência,2024,IBGE,Série histórica
 dim_ano,serie_cempre,TEXT,sim,,Série/tabela do CEMPRE,Tab. 9528 (2022 em diante),IBGE – CEMPRE,
 dim_ano,nota,TEXT,não,,Observação metodológica,Quebra de série...,Autor,

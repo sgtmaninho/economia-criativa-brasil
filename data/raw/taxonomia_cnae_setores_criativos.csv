@@ -1,37 +1,78 @@
-cnae_classe,descricao_cnae,id_segmento,segmento,area,tipo_vinculo
-73.11-4,Agências de publicidade,PUB,Publicidade e Marketing,Consumo,nuclear
-73.12-2,Agenciamento de espaços para publicidade exceto em veículos de comunicação,PUB,Publicidade e Marketing,Consumo,nuclear
-73.19-0,Atividades de publicidade não especificadas anteriormente,PUB,Publicidade e Marketing,Consumo,nuclear
-73.20-3,Pesquisas de mercado e de opinião pública,PUB,Publicidade e Marketing,Consumo,relacionada
-71.11-1,Serviços de arquitetura,ARQ,Arquitetura,Consumo,nuclear
-74.10-2,Design e decoração de interiores,DES,Design,Consumo,nuclear
-14.12-6,Confecção de peças do vestuário exceto roupas íntimas,MOD,Moda,Consumo,relacionada
-15.31-9,Fabricação de calçados de couro,MOD,Moda,Consumo,relacionada
-32.11-6,Lapidação de gemas e fabricação de artefatos de ourivesaria e joalheria,MOD,Moda,Consumo,relacionada
-85.92-9,Ensino de arte e cultura,EXP,Expressões Culturais,Cultura,nuclear
-91.01-5,Atividades de bibliotecas e arquivos,PAT,Patrimônio e Artes,Cultura,nuclear
-91.02-3,Atividades de museus e de exploração de lugares e prédios históricos e atrações similares,PAT,Patrimônio e Artes,Cultura,nuclear
-59.20-1,Atividades de gravação de som e de edição de música,MUS,Música,Cultura,nuclear
-32.20-5,Fabricação de instrumentos musicais,MUS,Música,Cultura,relacionada
-90.01-9,Artes cênicas espetáculos e atividades complementares,CEN,Artes Cênicas,Cultura,nuclear
-90.02-7,Criação artística,CEN,Artes Cênicas,Cultura,nuclear
-90.03-5,Gestão de espaços para artes cênicas espetáculos e outras atividades artísticas,CEN,Artes Cênicas,Cultura,nuclear
-58.11-5,Edição de livros,EDI,Editorial,Mídias,nuclear
-58.12-3,Edição de jornais,EDI,Editorial,Mídias,nuclear
-58.13-1,Edição de revistas,EDI,Editorial,Mídias,nuclear
-58.21-2,Edição integrada à impressão de livros,EDI,Editorial,Mídias,nuclear
-63.91-7,Agências de notícias,EDI,Editorial,Mídias,nuclear
-59.11-1,Atividades de produção cinematográfica de vídeos e de programas de televisão,AUD,Audiovisual,Mídias,nuclear
-59.12-0,Atividades de pós-produção cinematográfica de vídeos e de programas de televisão,AUD,Audiovisual,Mídias,nuclear
-59.13-8,Distribuição cinematográfica de vídeos e de programas de televisão,AUD,Audiovisual,Mídias,nuclear
-59.14-6,Atividades de exibição cinematográfica,AUD,Audiovisual,Mídias,nuclear
-60.10-1,Atividades de rádio,AUD,Audiovisual,Mídias,nuclear
-60.21-7,Atividades de televisão aberta,AUD,Audiovisual,Mídias,nuclear
-60.22-5,Programadoras e atividades relacionadas à televisão por assinatura,AUD,Audiovisual,Mídias,nuclear
-74.20-0,Atividades fotográficas e similares,AUD,Audiovisual,Mídias,nuclear
-62.01-5,Desenvolvimento de programas de computador sob encomenda,TIC,TIC,Tecnologia,nuclear
-62.02-3,Desenvolvimento e licenciamento de programas de computador customizáveis,TIC,TIC,Tecnologia,nuclear
-62.03-1,Desenvolvimento e licenciamento de programas de computador não customizáveis,TIC,TIC,Tecnologia,nuclear
-63.19-4,Portais provedores de conteúdo e outros serviços de informação na internet,TIC,TIC,Tecnologia,nuclear
-72.10-0,Pesquisa e desenvolvimento experimental em ciências físicas e naturais,PED,Pesquisa e Desenvolvimento,Tecnologia,nuclear
-72.20-7,Pesquisa e desenvolvimento experimental em ciências sociais e humanas,PED,Pesquisa e Desenvolvimento,Tecnologia,nuclear
+cnae_classe,descricao_cnae,recorte,atividade_siic,dominio_cultural,id_segmento,segmento,area
+91.02-3,"Atividades de museus e de exploração, restauração artística e conservação de lugares e prédios históricos e atrações similares",SIIC,Central,A. Patrimônio natural e cultural,PAT,Patrimônio e Artes,Cultura
+91.03-1,"Atividades de jardins botânicos, zoológicos, parques nacionais, reservas ecológicas e áreas de proteção ambiental",SIIC,Central,A. Patrimônio natural e cultural,PAT,Patrimônio e Artes,Cultura
+32.20-5,Fabricação de instrumentos musicais,SIIC,Central,B. Apresentações artísticas e celebrações,MUS,Música,Cultura
+47.56-3,Comércio varejista especializado de instrumentos musicais e acessórios,SIIC,Central,B. Apresentações artísticas e celebrações,MUS,Música,Cultura
+47.62-8,"Comércio varejista de discos, cds, dvds e fitas",SIIC,Central,B. Apresentações artísticas e celebrações,MUS,Música,Cultura
+59.20-1,Atividades de gravação de som e de edição de música,SIIC,Central,B. Apresentações artísticas e celebrações,MUS,Música,Cultura
+90.01-9,"Artes cênicas, espetáculos e atividades complementares",SIIC,Central,B. Apresentações artísticas e celebrações,CEN,Artes Cênicas,Cultura
+90.02-7,Criação artística,SIIC,Central,B. Apresentações artísticas e celebrações,CEN,Artes Cênicas,Cultura
+90.03-5,"Gestão de espaços para artes cênicas, espetáculos e outras atividades artísticas",SIIC,Central,B. Apresentações artísticas e celebrações,CEN,Artes Cênicas,Cultura
+94.93-6,Atividades de organizações associativas ligadas à cultura e à arte,SIIC,Central,B. Apresentações artísticas e celebrações,EXP,Expressões Culturais,Cultura
+32.11-6,Lapidação de gemas e fabricação de artefatos de ourivesaria e joalheria,SIIC,Central,C. Artes visuais e artesanato,MOD,Moda,Consumo
+32.12-4,Fabricação de bijuterias e artefatos semelhantes,SIIC,Central,C. Artes visuais e artesanato,MOD,Moda,Consumo
+32.40-0,Fabricação de brinquedos e jogos recreativos,SIIC,Central,C. Artes visuais e artesanato,DES,Design,Consumo
+47.83-1,Comércio varejista de jóias e relógios,SIIC,Central,C. Artes visuais e artesanato,MOD,Moda,Consumo
+74.20-0,Atividades fotográficas e similares,SIIC,Central,C. Artes visuais e artesanato,AUD,Audiovisual,Mídias
+46.47-8,"Comércio atacadista de artigos de escritório e de papelaria; livros, jornais e outras publicações",SIIC,Central,D. Livro e imprensa,EDI,Editorial,Mídias
+47.61-0,"Comércio varejista de livros, jornais, revistas e papelaria",SIIC,Central,D. Livro e imprensa,EDI,Editorial,Mídias
+58.11-5,Edição de livros,SIIC,Central,D. Livro e imprensa,EDI,Editorial,Mídias
+58.12-3,Edição de jornais,SIIC,Central,D. Livro e imprensa,EDI,Editorial,Mídias
+58.13-1,Edição de revistas,SIIC,Central,D. Livro e imprensa,EDI,Editorial,Mídias
+58.21-2,Edição integrada à impressão de livros,SIIC,Central,D. Livro e imprensa,EDI,Editorial,Mídias
+58.22-1,Edição integrada à impressão de jornais,SIIC,Central,D. Livro e imprensa,EDI,Editorial,Mídias
+58.23-9,Edição integrada à impressão de revistas,SIIC,Central,D. Livro e imprensa,EDI,Editorial,Mídias
+63.91-7,Agências de notícias,SIIC,Central,D. Livro e imprensa,EDI,Editorial,Mídias
+63.99-2,Outras atividades de prestação de serviços de informação não especificadas anteriormente,SIIC,Central,D. Livro e imprensa,EDI,Editorial,Mídias
+91.01-5,Atividades de bibliotecas e arquivos,SIIC,Central,D. Livro e imprensa,PAT,Patrimônio e Artes,Cultura
+59.11-1,"Atividades de produção cinematográfica, de vídeos e de programas de televisão",SIIC,Central,E. Mídias audiovisuais e interativas,AUD,Audiovisual,Mídias
+59.12-0,"Atividades de pós-produção cinematográfica, de vídeos e de programas de televisão",SIIC,Central,E. Mídias audiovisuais e interativas,AUD,Audiovisual,Mídias
+59.13-8,"Distribuição cinematográfica, de vídeo e de programas de televisão",SIIC,Central,E. Mídias audiovisuais e interativas,AUD,Audiovisual,Mídias
+59.14-6,Atividades de exibição cinematográfica,SIIC,Central,E. Mídias audiovisuais e interativas,AUD,Audiovisual,Mídias
+60.10-1,Atividades de rádio,SIIC,Central,E. Mídias audiovisuais e interativas,AUD,Audiovisual,Mídias
+60.21-7,Atividades de televisão aberta,SIIC,Central,E. Mídias audiovisuais e interativas,AUD,Audiovisual,Mídias
+60.22-5,Programadoras e atividades relacionadas à televisão por assinatura,SIIC,Central,E. Mídias audiovisuais e interativas,AUD,Audiovisual,Mídias
+61.41-8,Operadoras de televisão por assinatura por cabo,SIIC,Central,E. Mídias audiovisuais e interativas,AUD,Audiovisual,Mídias
+61.42-6,Operadoras de televisão por assinatura por microondas,SIIC,Central,E. Mídias audiovisuais e interativas,AUD,Audiovisual,Mídias
+61.43-4,Operadoras de televisão por assinatura por satélite,SIIC,Central,E. Mídias audiovisuais e interativas,AUD,Audiovisual,Mídias
+61.90-6,Outras atividades de telecomunicações,SIIC,Central,E. Mídias audiovisuais e interativas,AUD,Audiovisual,Mídias
+63.19-4,"Portais, provedores de conteúdo e outros serviços de informação na internet",SIIC,Central,E. Mídias audiovisuais e interativas,TIC,TIC,Tecnologia
+77.22-5,"Aluguel de fitas de vídeo, dvds e similares",SIIC,Central,E. Mídias audiovisuais e interativas,AUD,Audiovisual,Mídias
+71.11-1,Serviços de arquitetura,SIIC,Central,F. Design e serviços criativos,ARQ,Arquitetura,Consumo
+73.11-4,Agências de publicidade,SIIC,Central,F. Design e serviços criativos,PUB,Publicidade e Marketing,Consumo
+73.19-0,Atividades de publicidade não especificadas anteriormente,SIIC,Central,F. Design e serviços criativos,PUB,Publicidade e Marketing,Consumo
+74.10-2,Design e decoração de interiores,SIIC,Central,F. Design e serviços criativos,DES,Design,Consumo
+77.23-3,"Aluguel de objetos do vestuário, jóias e acessórios",SIIC,Central,F. Design e serviços criativos,MOD,Moda,Consumo
+93.21-2,Parques de diversão e parques temáticos,SIIC,Central,H. Esportes e recreação,EXP,Expressões Culturais,Cultura
+93.29-8,Atividades de recreação e lazer não especificadas anteriormente,SIIC,Central,H. Esportes e recreação,EXP,Expressões Culturais,Cultura
+85.92-9,Ensino de arte e cultura,SIIC,Central,Educação e capacitação,EXP,Expressões Culturais,Cultura
+85.93-7,Ensino de idiomas,SIIC,Central,Educação e capacitação,EXP,Expressões Culturais,Cultura
+18.11-3,"Impressão de jornais, livros, revistas e outras publicações periódicas",SIIC,Periférica,Equipamentos e materiais de apoio,EDI,Editorial,Mídias
+18.21-1,Serviços de pré-impressão,SIIC,Periférica,Equipamentos e materiais de apoio,EDI,Editorial,Mídias
+18.22-9,Serviços de acabamentos gráficos,SIIC,Periférica,Equipamentos e materiais de apoio,EDI,Editorial,Mídias
+18.30-0,Reprodução de materiais gravados em qualquer suporte,SIIC,Periférica,Equipamentos e materiais de apoio,EDI,Editorial,Mídias
+26.10-8,Fabricação de componentes eletrônicos,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+26.21-3,Fabricação de equipamentos de informática,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+26.22-1,Fabricação de periféricos para equipamentos de informática,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+26.31-1,Fabricação de equipamentos transmissores de comunicação,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+26.32-9,Fabricação de aparelhos telefônicos e de outros equipamentos de comunicação,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+26.40-0,"Fabricação de aparelhos de recepção, reprodução, gravação e amplificação de áudio e vídeo",SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+26.70-1,"Fabricação de equipamentos e instrumentos ópticos, fotográficos e cinematográficos",SIIC,Periférica,Equipamentos e materiais de apoio,AUD,Audiovisual,Mídias
+26.80-9,"Fabricação de mídias virgens, magnéticas e ópticas",SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+46.51-6,"Comércio atacadista de computadores, periféricos e suprimentos de informática",SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+46.52-4,Comércio atacadista de componentes eletrônicos e equipamentos de telefonia e comunicação,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+47.51-2,Comércio varejista especializado de equipamentos e suprimentos de informática,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+47.52-1,Comércio varejista especializado de equipamentos de telefonia e comunicação,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+61.10-8,Telecomunicações por fio,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+61.20-5,Telecomunicações sem fio,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+61.30-2,Telecomunicações por satélite,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+62.01-5,Desenvolvimento de programas de computador sob encomenda,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+62.02-3,Desenvolvimento e licenciamento de programas de computador customizáveis,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+62.03-1,Desenvolvimento e licenciamento de programas de computador não-customizáveis,SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+63.11-9,"Tratamento de dados, provedores de serviços de aplicação e serviços de hospedagem na internet",SIIC,Periférica,Equipamentos e materiais de apoio,TIC,TIC,Tecnologia
+73.12-2,"Agenciamento de espaços para publicidade, exceto em veículos de comunicação",SIIC,Periférica,Equipamentos e materiais de apoio,PUB,Publicidade e Marketing,Consumo
+73.20-3,Pesquisas de mercado e de opinião pública,Ampliação BDNEC,,Fora do SIIC (ampliação),PUB,Publicidade e Marketing,Consumo
+14.12-6,Confecção de peças do vestuário exceto roupas íntimas,Ampliação BDNEC,,Fora do SIIC (ampliação),MOD,Moda,Consumo
+15.31-9,Fabricação de calçados de couro,Ampliação BDNEC,,Fora do SIIC (ampliação),MOD,Moda,Consumo
+72.10-0,Pesquisa e desenvolvimento experimental em ciências físicas e naturais,Ampliação BDNEC,,Fora do SIIC (ampliação),PED,Pesquisa e Desenvolvimento,Tecnologia
+72.20-7,Pesquisa e desenvolvimento experimental em ciências sociais e humanas,Ampliação BDNEC,,Fora do SIIC (ampliação),PED,Pesquisa e Desenvolvimento,Tecnologia

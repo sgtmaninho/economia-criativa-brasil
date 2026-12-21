@@ -16,7 +16,10 @@ RAIZ = Path(__file__).resolve().parents[1]
 DB = RAIZ / "db" / "obec.db"
 GEO_UF = RAIZ / "data" / "geo" / "brazil-states.geojson"
 
-COR_AREA = {"Consumo": "#1B4F72", "Cultura": "#C0392B", "Mídias": "#D4AC0D", "Tecnologia": "#117A65"}
+COR_AREA = {"Consumo": "#1B4F72", "Cultura": "#C0392B", "Mídias": "#D4AC0D", "Tecnologia": "#117A65",
+            "Central": "#117A65", "Periférica": "#D4AC0D", "Ampliação BDNEC": "#95A5A6"}
+RECORTES = {"SIIC": "SIIC/IBGE – 72 classes (oficial)", "TODOS": "SIIC + ampliação BDNEC – 77 classes"}
+CLASSIFS = {"SIIC": "Domínios culturais (SIIC)", "BDNEC": "4 áreas criativas (BDNEC)"}
 PALETA = ["#1B4F72", "#C0392B", "#D4AC0D", "#117A65", "#7D3C98", "#CA6F1E",
           "#2E86C1", "#5D6D7E", "#A93226", "#196F3D", "#6C3483", "#B9770E", "#148F77"]
 FONTE = "Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Elaboração: Edvaldo Maninho."
@@ -102,11 +105,39 @@ def aplicar_real(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def filtrar(df: pd.DataFrame, areas: list[str] | None = None, nucleo: bool = False) -> pd.DataFrame:
-    if areas:
-        df = df[df.area.isin(areas)]
-    if nucleo:
-        df = df[df.tipo_vinculo == "nuclear"]
+def recorte() -> str:
+    return st.session_state.get("recorte", "SIIC")
+
+
+def classificacao() -> str:
+    return st.session_state.get("classif", "SIIC")
+
+
+def nomes() -> dict:
+    """Rótulos que mudam com a classificação escolhida."""
+    if classificacao() == "SIIC":
+        return {"grupo": "domínio cultural", "grupos": "domínios culturais", "topo": "tipo de atividade (SIIC)"}
+    return {"grupo": "segmento", "grupos": "segmentos", "topo": "área criativa"}
+
+
+def filtrar(df: pd.DataFrame, grupos: list[str] | None = None, centrais: bool = False) -> pd.DataFrame:
+    """Aplica recorte (SIIC ou SIIC + ampliação), classificação e filtros.
+
+    Na classificação SIIC, `area` passa a ser Central/Periférica/Ampliação e `segmento` o domínio cultural;
+    na classificação BDNEC, mantêm-se as 4 áreas e os 13 segmentos.
+    """
+    df = df.copy()
+    if recorte() == "SIIC":
+        df = df[df.recorte == "SIIC"]
+    if classificacao() == "SIIC":
+        df["area"] = df.atividade_siic.fillna("Ampliação BDNEC")
+        df["segmento"] = df.dominio_cultural
+        if grupos:
+            df = df[df.segmento.isin(grupos)]
+    elif grupos:
+        df = df[df.area.isin(grupos)]
+    if centrais:
+        df = df[df.atividade_siic == "Central"]
     return df
 
 
@@ -114,6 +145,12 @@ def indicadores(cri: pd.DataFrame, eco: pd.DataFrame, chaves: list[str]) -> pd.D
     """Agrega fatos criativos por `chaves` e calcula indicadores econômicos contra a economia total."""
     cri, eco = aplicar_real(cri), aplicar_real(eco)
     g = cri.groupby(chaves, as_index=False)[VARS].sum(min_count=1)
+    if "sigilo" in cri.columns:
+        sig = cri.groupby(chaves, as_index=False).sigilo.max()
+        g = g.merge(sig, on=chaves, how="left")
+        g["situacao"] = "completo"
+        g.loc[(g.sigilo == 1) & g.pessoal_ocupado.notna(), "situacao"] = "valor mínimo (sigilo parcial)"
+        g.loc[(g.sigilo == 1) & g.pessoal_ocupado.isna(), "situacao"] = "sem dado (sigilo)"
     eco_cols = [c for c in chaves if c in eco.columns]
     e = eco[eco_cols + VARS + ["pib_mil_rs", "populacao"]].rename(columns={v: f"{v}_total" for v in VARS})
     g = g.merge(e, on=eco_cols, how="left")
@@ -184,18 +221,29 @@ def nota(texto: str = FONTE):
 
 def filtros_laterais(com_ano: bool = True):
     anos = sorted(criativa("brasil").ano.unique())
-    areas_all = sorted(criativa("brasil").area.unique())
     with st.sidebar:
         st.subheader("Filtros")
         ano = st.select_slider("Ano de referência", options=anos, value=anos[-1]) if com_ano else anos[-1]
-        areas = st.multiselect("Áreas criativas", areas_all, placeholder="Todas")
-        nucleo = st.toggle("Somente atividades nucleares", value=False,
-                           help="Exclui atividades relacionadas (ex.: confecção, calçados, joalheria, pesquisa de mercado).")
+        st.radio("Recorte de atividades", list(RECORTES), format_func=RECORTES.get, key="recorte",
+                 help="SIIC/IBGE: 72 classes CNAE do Sistema de Informações e Indicadores Culturais (recorte oficial). "
+                      "A ampliação soma 5 classes propostas pelo BDNEC (confecção, calçados, P&D e pesquisa de mercado), "
+                      "fora do total oficial.")
+        st.radio("Classificar por", list(CLASSIFS), format_func=CLASSIFS.get, key="classif",
+                 help="Domínios culturais do IBGE (padrão) ou a visão alternativa em 4 áreas e 13 segmentos.")
+        base = filtrar(criativa("brasil"))
+        if classificacao() == "SIIC":
+            grupos = st.multiselect("Domínios culturais", sorted(base.segmento.unique()), placeholder="Todos", key="g_siic")
+        else:
+            grupos = st.multiselect("Áreas criativas", sorted(base.area.unique()), placeholder="Todas", key="g_bdnec")
+        centrais = st.toggle("Somente atividades centrais (SIIC)", value=False,
+                             help="Classificação do IBGE: 48 atividades centrais e 24 periféricas (equipamentos, "
+                                  "telecomunicações, software, impressão etc.). As classes da ampliação ficam de fora.")
         st.toggle(f"Valores em R$ de {anos[-1]} (IPCA)", value=True, key="valores_reais",
                   help="Corrige salários e PIB pela inflação (IPCA médio anual). Desligado: valores nominais.")
         st.divider()
-        st.caption("**Economia Criativa no Brasil**\n\nProjeto independente · dados oficiais: IBGE – CEMPRE, PIB dos Municípios e Estimativas de População.")
-    return ano, areas, nucleo
+        st.caption("**Economia Criativa no Brasil**\n\nProjeto independente · dados oficiais: IBGE – CEMPRE, SIIC, "
+                   "PIB dos Municípios, População e IPCA.")
+    return ano, grupos, centrais
 
 
 def estilo(fig: go.Figure, altura: int = 420, legenda_h: bool = True) -> go.Figure:

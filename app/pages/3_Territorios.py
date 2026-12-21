@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 
-from utils import (COR_AREA, br, brl, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, indicadores,
+from utils import (nomes, COR_AREA, br, brl, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, indicadores,
                    marca_quebra, nota, pct)
 
 cabecalho("Perfil Territorial", "Especialização, salários e trajetória da economia criativa em cada UF e município")
@@ -40,11 +40,12 @@ k[2].metric("Quociente locacional", br(a.participacao_emprego / b.participacao_e
 k[3].metric("Salário médio criativo", brl(a.salario_medio, 0), f"economia local: {brl(a.salario_medio_economia, 0)}", delta_color="off")
 k[4].metric("Ocupados por mil habitantes", br(a.ocupados_por_mil_hab, 1), f"Brasil: {br(b.ocupados_por_mil_hab, 1)}", delta_color="off")
 if escolha != "— toda a UF —" and cri.query("ano == @ano").sigilo.any():
-    st.caption("⚠️ Parte das atividades deste município está sob sigilo estatístico; os valores são mínimos.")
+    st.caption("⚠️ Parte das atividades deste município está sob sigilo estatístico do IBGE: os valores mostrados "
+               "são mínimos, e um traço (–) significa **sem dado (sigilo)**, não zero.")
 
 e, d = st.columns(2)
 with e:
-    st.subheader("Especialização por segmento (QL)")
+    st.subheader(f"Especialização por {nomes()['grupo']} (QL)")
     seg_l = cri[cri.ano == ano].groupby("segmento").pessoal_ocupado.sum() / a.pessoal_ocupado_total
     bb = filtrar(criativa("brasil"), areas, nucleo).query("ano == @ano").groupby("segmento").pessoal_ocupado.sum() / b.pessoal_ocupado_total
     ql = (seg_l / bb).dropna().rename("QL").reset_index().sort_values("QL")
@@ -66,13 +67,13 @@ if escolha == "— toda a UF —":
     st.subheader(f"Municípios de {nome_uf} · {ano}")
     m = indicadores(filtrar(criativa("municipio"), areas, nucleo).query("sigla_uf == @sigla and ano == @ano"),
                     economia("municipio").query("sigla_uf == @sigla and ano == @ano"), ["ano", "nome_municipio"])
-    m = m[m.pessoal_ocupado > 0].sort_values("pessoal_ocupado", ascending=False)
-    st.dataframe(m[["nome_municipio", "pessoal_ocupado", "unidades_locais", "participacao_emprego", "salario_medio",
+    m = m[(m.pessoal_ocupado > 0) | (m.situacao == "sem dado (sigilo)")].sort_values("pessoal_ocupado", ascending=False)
+    st.dataframe(m[["nome_municipio", "situacao", "pessoal_ocupado", "unidades_locais", "participacao_emprego", "salario_medio",
                     "ocupados_por_mil_hab"]], hide_index=True, width="stretch", height=380, column_config={
-        "nome_municipio": "Município",
+        "nome_municipio": "Município", "situacao": "Situação do dado",
         "pessoal_ocupado": st.column_config.NumberColumn("Pessoal ocupado", format="localized"),
         "unidades_locais": st.column_config.NumberColumn("Unidades locais", format="localized"),
         "participacao_emprego": st.column_config.NumberColumn("% do emprego local", format="%.2f"),
         "salario_medio": st.column_config.NumberColumn("Salário médio (R$)", format="localized"),
         "ocupados_por_mil_hab": st.column_config.NumberColumn("Por mil hab.", format="%.1f")})
-    nota("Valores municipais são mínimos em razão do sigilo estatístico do IBGE.")
+    nota("Células vazias = sem dado (sigilo estatístico do IBGE), não zero. 'Valor mínimo' = parte das atividades sob sigilo.")

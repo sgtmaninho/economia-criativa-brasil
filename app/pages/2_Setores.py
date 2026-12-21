@@ -1,10 +1,10 @@
 import plotly.express as px
 import streamlit as st
 
-from utils import (rotulo_rs, ANO_QUEBRA, COR_AREA, PALETA, br, cabecalho, cagr, consultar, criativa, economia, estilo,
+from utils import (nomes, rotulo_rs, ANO_QUEBRA, COR_AREA, PALETA, br, cabecalho, cagr, consultar, criativa, economia, estilo,
                    filtrar, filtros_laterais, indicadores, marca_quebra, nota)
 
-cabecalho("Setores Criativos", "Desempenho econômico por área, segmento e atividade (CNAE 2.0)")
+cabecalho("Setores Criativos", "Desempenho econômico por domínio cultural, tipo de atividade e classe CNAE 2.0")
 ano, areas, nucleo = filtros_laterais()
 cri = filtrar(criativa("brasil"), areas, nucleo)
 eco = economia("brasil")
@@ -13,7 +13,7 @@ atual = seg[seg.ano == ano]
 
 e, d = st.columns(2)
 with e:
-    st.subheader(f"Pessoal ocupado por segmento ({ano})")
+    st.subheader(f"Pessoal ocupado por {nomes()['grupo']} ({ano})")
     f = px.bar(atual.sort_values("pessoal_ocupado"), x="pessoal_ocupado", y="segmento", color="area",
                orientation="h", color_discrete_map=COR_AREA, text_auto=",.0f",
                labels={"pessoal_ocupado": "Pessoal ocupado", "segmento": "", "area": ""})
@@ -32,7 +32,7 @@ with d:
     st.plotly_chart(estilo(f, 480), width="stretch")
     nota("Tamanho da bolha = massa salarial anual. Salário médio estimado = salários ÷ (assalariados × 13).")
 
-st.subheader("Crescimento do emprego por segmento")
+st.subheader(f"Crescimento do emprego por {nomes()['grupo']}")
 ult = seg.ano.max()
 cres = []
 for s_, g in seg.groupby("segmento"):
@@ -52,7 +52,7 @@ f.update_yaxes(categoryorder="array", categoryarray=ordem)
 st.plotly_chart(estilo(f, 520), width="stretch")
 nota("Taxas calculadas dentro de cada série do CEMPRE para não misturar metodologias.")
 
-st.subheader("Evolução por segmento")
+st.subheader(f"Evolução por {nomes()['grupo']}")
 f = px.line(seg, x="ano", y="pessoal_ocupado", color="segmento", markers=True, color_discrete_sequence=PALETA,
             labels={"pessoal_ocupado": "Pessoal ocupado", "ano": "", "segmento": ""})
 f.update_xaxes(dtick=1)
@@ -60,11 +60,11 @@ st.plotly_chart(marca_quebra(estilo(f, 440)), width="stretch")
 nota()
 
 st.subheader(f"Atividades CNAE ({ano})")
-cl = indicadores(cri, eco, ["ano", "cnae_classe", "descricao_cnae", "segmento", "tipo_vinculo"]).query("ano == @ano")
-tab = cl[["cnae_classe", "descricao_cnae", "segmento", "tipo_vinculo", "unidades_locais", "pessoal_ocupado",
+cl = indicadores(cri, eco, ["ano", "cnae_classe", "descricao_cnae", "dominio_cultural", "atividade_siic", "recorte", "segmento"]).query("ano == @ano")
+tab = cl[["cnae_classe", "descricao_cnae", "dominio_cultural", "atividade_siic", "recorte", "unidades_locais", "pessoal_ocupado",
           "salarios_mil_rs", "salario_medio", "porte_medio"]].sort_values("pessoal_ocupado", ascending=False)
 st.dataframe(tab, hide_index=True, width="stretch", height=460, column_config={
-    "cnae_classe": "CNAE", "descricao_cnae": "Descrição", "segmento": "Segmento", "tipo_vinculo": "Vínculo",
+    "cnae_classe": "CNAE", "descricao_cnae": "Descrição", "dominio_cultural": "Domínio (SIIC)", "atividade_siic": "Atividade (SIIC)", "recorte": "Recorte",
     "unidades_locais": st.column_config.NumberColumn("Unidades locais", format="localized"),
     "pessoal_ocupado": st.column_config.NumberColumn("Pessoal ocupado", format="localized"),
     "salarios_mil_rs": st.column_config.NumberColumn("Salários (R$ mil)", format="localized"),

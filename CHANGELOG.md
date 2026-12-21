@@ -2,6 +2,19 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.0.0] – 21/12/2026
+### Alterado
+- **Recorte oficial passa a ser o do SIIC/IBGE:** 72 classes CNAE 2.0 (Notas técnicas 2013–2024, Quadro 1), com domínio cultural e classificação central/periférica.
+- As 5 classes próprias (confecção, calçados, P&D, pesquisa de mercado) viram **ampliação BDNEC**, marcadas e fora do total oficial.
+- Filtro padrão por **domínio cultural do SIIC**; 4 áreas/13 segmentos viram visão alternativa.
+- Botão "Somente atividades nucleares" substituído por **"Somente atividades centrais (SIIC)"**.
+- Municípios sob sigilo aparecem como **"sem dado (sigilo)"** (mapa e tabelas), nunca como zero.
+- Visões `vw_indicadores_uf` e `vw_indicadores_dominio` calculadas só sobre o recorte SIIC.
+### Adicionado
+- 41 classes do SIIC reextraídas do CEMPRE (2019–2024) para Brasil, UF e município.
+- Tabela de equivalência classe × domínio × área; nota sobre ano-base 2023 para comparações.
+- Testes: 72 classes SIIC (48 centrais, 24 periféricas).
+
 ## [2.1.0] – 19/12/2026
 ### Adicionado
 - Valores reais: deflator IPCA (tab. 1737) no banco e opção no painel (padrão: R$ do último ano).
