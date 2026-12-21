@@ -1,5 +1,12 @@
 """Ponto de entrada do painel BDNEC.  Execute: streamlit run app/streamlit_app.py"""
+import importlib
+
 import streamlit as st
+
+import utils
+
+# Em atualizações a quente (Streamlit Cloud), garante que as páginas usem a versão atual de utils.py
+importlib.reload(utils)
 
 st.set_page_config(page_title="Economia Criativa no Brasil", page_icon="🎭", layout="wide")
 
