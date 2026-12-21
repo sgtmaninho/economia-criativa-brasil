@@ -19,16 +19,16 @@ with tabs[0]:
 
 with tabs[1]:
     st.graphviz_chart("""
-    digraph { rankdir=LR; node [shape=record, style=filled, fillcolor="#EAF2F8", fontname="Helvetica", fontsize=10];
+    digraph { rankdir=LR; node [shape=record, style=filled, fillcolor="#F2EFE8", fontname="Helvetica", fontsize=10];
       dim_uf [label="{dim_uf|codigo_uf (PK)\\lsigla_uf\\lnome_uf\\lregiao\\l}"];
       dim_municipio [label="{dim_municipio|codigo_ibge (PK)\\lnome_municipio\\lcodigo_uf (FK)\\l}"];
       dim_seg [label="{dim_segmento_criativo|id_segmento (PK)\\lsegmento\\larea\\l}"];
       dim_cnae [label="{dim_cnae_criativa|cnae_classe (PK)\\ldescricao_cnae\\lrecorte\\latividade_siic\\ldominio_cultural\\lid_segmento (FK)\\l}"];
       dim_ano [label="{dim_ano|ano (PK)\\lserie_cempre\\l}"];
-      fcb [label="{fato_criativa_brasil|ano, cnae_classe\\lunidades, ocupados,\\lassalariados, salários\\l}", fillcolor="#FDEBD0"];
-      fcu [label="{fato_criativa_uf|ano, codigo_uf, cnae_classe\\l…\\l}", fillcolor="#FDEBD0"];
-      fcm [label="{fato_criativa_municipio|ano, codigo_ibge, cnae_classe\\l… + sigilo\\l}", fillcolor="#FDEBD0"];
-      feu [label="{fato_economia_uf / _municipio / _brasil|totais CEMPRE\\lpib_mil_rs\\lpopulacao\\l}", fillcolor="#E8F8F5"];
+      fcb [label="{fato_criativa_brasil|ano, cnae_classe\\lunidades, ocupados,\\lassalariados, salários\\l}", fillcolor="#FBEDE4"];
+      fcu [label="{fato_criativa_uf|ano, codigo_uf, cnae_classe\\l…\\l}", fillcolor="#FBEDE4"];
+      fcm [label="{fato_criativa_municipio|ano, codigo_ibge, cnae_classe\\l… + sigilo\\l}", fillcolor="#FBEDE4"];
+      feu [label="{fato_economia_uf / _municipio / _brasil|totais CEMPRE\\lpib_mil_rs\\lpopulacao\\l}", fillcolor="#E6F1EF"];
       dim_municipio -> dim_uf; dim_cnae -> dim_seg;
       fcb -> dim_cnae; fcb -> dim_ano; fcu -> dim_cnae; fcu -> dim_uf; fcm -> dim_cnae; fcm -> dim_municipio;
       feu -> dim_uf; feu -> dim_municipio; feu -> dim_ano; }

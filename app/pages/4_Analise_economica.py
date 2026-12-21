@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from utils import (rotulo_rs, ANO_QUEBRA, COR_AREA, br, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, indicadores,
+from utils import (ESC_DIV, rotulo_rs, ANO_QUEBRA, COR_AREA, br, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, indicadores,
                    marca_quebra, nota, pct)
 
 cabecalho("Análise Econômica", "Concentração, desenvolvimento regional, salários e estrutura produtiva")
@@ -33,7 +33,7 @@ with t1:
     with e:
         f = px.line(conc.melt(id_vars="ano", value_vars=["HHI economia criativa", "HHI emprego total"]),
                     x="ano", y="value", color="variable", markers=True,
-                    color_discrete_sequence=["#117A65", "#AAB7B8"], labels={"value": "HHI", "ano": "", "variable": ""})
+                    color_discrete_sequence=["#0E6E66", "#C9C2B4"], labels={"value": "HHI", "ano": "", "variable": ""})
         f.update_xaxes(dtick=1)
         st.plotly_chart(marca_quebra(estilo(f, 380)), width="stretch")
     with d:
@@ -41,7 +41,7 @@ with t1:
         g["acum"] = 100 * g.pessoal_ocupado.cumsum() / g.pessoal_ocupado.sum()
         f = px.bar(g, x="sigla_uf", y="pessoal_ocupado", color="regiao",
                    labels={"pessoal_ocupado": "Pessoal ocupado", "sigla_uf": "", "regiao": ""},
-                   color_discrete_sequence=["#1B4F72", "#C0392B", "#D4AC0D", "#117A65", "#7D3C98"])
+                   color_discrete_sequence=["#1D3557", "#C2562C", "#D9A21B", "#0E6E66", "#6D3B6E"])
         st.plotly_chart(estilo(f, 380), width="stretch")
     st.markdown("**Curva de Lorenz – distribuição do emprego criativo entre municípios**")
     m = indicadores(filtrar(criativa("municipio"), areas, nucleo).query("ano == @ano"),
@@ -55,8 +55,8 @@ with t1:
     y = np.concatenate([[0], lz.pessoal_ocupado.cumsum() / lz.pessoal_ocupado.sum()])
     gini = 1 - np.sum((x[1:] - x[:-1]) * (y[1:] + y[:-1]))
     f = px.area(x=100 * x, y=100 * y, labels={"x": "% acumulado da população", "y": "% acumulado do emprego criativo"})
-    f.add_scatter(x=[0, 100], y=[0, 100], mode="lines", line=dict(dash="dash", color="#7F8C8D"), name="igualdade")
-    f.update_traces(line_color="#117A65", fillcolor="rgba(17,122,101,0.25)", selector=0)
+    f.add_scatter(x=[0, 100], y=[0, 100], mode="lines", line=dict(dash="dash", color="#8A8F98"), name="igualdade")
+    f.update_traces(line_color="#0E6E66", fillcolor="rgba(14,110,102,0.22)", selector=0)
     e, d = st.columns([2, 1])
     e.plotly_chart(estilo(f, 380, False).update_layout(showlegend=False), width="stretch")
     d.metric("Coeficiente de Gini locacional", br(gini, 3))
@@ -85,7 +85,7 @@ with t2:
     k[2].metric("Ano do PIB", str(ano_pib))
     f = px.scatter(m, x="pib_per_capita", y="participacao_emprego", size="populacao", color="regiao",
                    hover_name="nome_municipio", log_x=True, log_y=True, size_max=45, trendline="ols",
-                   trendline_scope="overall", trendline_color_override="#2C3E50",
+                   trendline_scope="overall", trendline_color_override="#1B2533",
                    hover_data={"sigla_uf": True, "pessoal_ocupado": ":,.0f"},
                    labels={"pib_per_capita": "PIB per capita (R$, escala log)",
                            "participacao_emprego": "Emprego criativo / emprego total (%, log)", "regiao": ""})
@@ -101,7 +101,7 @@ with t3:
     uf = indicadores(filtrar(criativa("uf"), areas, nucleo).query("ano == @ano"),
                      economia("uf").query("ano == @ano"), ["ano", "sigla_uf", "nome_uf"]).sort_values("diferencial_salarial")
     f = px.bar(uf, x="diferencial_salarial", y="nome_uf", orientation="h", color="diferencial_salarial",
-               color_continuous_scale="RdBu", color_continuous_midpoint=0,
+               color_continuous_scale=ESC_DIV, color_continuous_midpoint=0,
                labels={"diferencial_salarial": "Diferença do salário médio criativo vs. economia local (%)", "nome_uf": ""})
     st.plotly_chart(estilo(f, 720).update_layout(coloraxis_showscale=False), width="stretch")
     nota("Salário médio mensal estimado = salários e outras remunerações ÷ (pessoal assalariado × 13).")
@@ -169,9 +169,9 @@ with t5:
                     var_name="efeito", value_name="valor")
     longo["efeito"] = longo.efeito.map({"nacional_pct": "Nacional", "estrutural_pct": "Estrutural", "regional_pct": "Regional/competitivo"})
     f = px.bar(longo, x="valor", y="nome_uf", color="efeito", orientation="h", barmode="relative",
-               color_discrete_map={"Nacional": "#AAB7B8", "Estrutural": "#D4AC0D", "Regional/competitivo": "#117A65"},
+               color_discrete_map={"Nacional": "#C9C2B4", "Estrutural": "#D9A21B", "Regional/competitivo": "#0E6E66"},
                labels={"valor": f"Contribuição para a variação do emprego criativo {a0}–{a1} (% do emprego em {a0})", "nome_uf": ""})
-    f.add_scatter(x=ss.variacao_pct, y=ss.nome_uf, mode="markers", marker=dict(symbol="diamond", size=9, color="#2C3E50"),
+    f.add_scatter(x=ss.variacao_pct, y=ss.nome_uf, mode="markers", marker=dict(symbol="diamond", size=9, color="#1B2533"),
                   name="Variação total")
     f.update_yaxes(categoryorder="array", categoryarray=ss.nome_uf.tolist())
     st.plotly_chart(estilo(f, 760), width="stretch")

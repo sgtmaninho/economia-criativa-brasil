@@ -1,9 +1,32 @@
 [theme]
-primaryColor = "#117A65"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F4F6F7"
-textColor = "#1C2833"
-font = "sans serif"
+base = "light"
+primaryColor = "#0E6E66"
+backgroundColor = "#FBFAF7"
+secondaryBackgroundColor = "#F2EFE8"
+textColor = "#1B2533"
+linkColor = "#B4532A"
+borderColor = "#E4DFD4"
+showWidgetBorder = true
+baseRadius = "0.6rem"
+buttonRadius = "full"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Fraunces:https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+metricValueFontSize = "1.5rem"
+metricValueFontWeight = 600
+dataframeHeaderBackgroundColor = "#F2EFE8"
+chartCategoricalColors = ["#0E6E66", "#C2562C", "#D9A21B", "#1D3557", "#6D3B6E", "#5B8C5A", "#B5838D", "#3D7EA6", "#8A6A3B", "#9A9A9A"]
+
+[theme.sidebar]
+backgroundColor = "#14233A"
+secondaryBackgroundColor = "#1E3250"
+textColor = "#E6ECF3"
+primaryColor = "#F2B544"
+borderColor = "#2C4466"
+linkColor = "#F2B544"
 
 [server]
 headless = true
+
+[client]
+toolbarMode = "minimal"

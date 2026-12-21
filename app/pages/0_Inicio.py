@@ -80,7 +80,7 @@ with d:
     st.subheader("Participação no emprego total (%)")
     fig = px.line(serie.reset_index(), x="ano", y="participacao_emprego", markers=True,
                   labels={"participacao_emprego": "%", "ano": ""})
-    fig.update_traces(line_color="#117A65", line_width=3)
+    fig.update_traces(line_color="#0E6E66", line_width=3)
     fig.update_xaxes(dtick=1)
     st.plotly_chart(marca_quebra(estilo(fig, 400)), width="stretch")
     nota()

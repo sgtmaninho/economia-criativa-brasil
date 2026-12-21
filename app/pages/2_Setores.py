@@ -27,7 +27,7 @@ with d:
                    hover_name="segmento", color_discrete_map=COR_AREA, size_max=60, log_x=True,
                    labels={"pessoal_ocupado": "Pessoal ocupado (escala log)", "salario_medio": f"Salário médio mensal ({rotulo_rs()})",
                            "area": "", "salarios_mil_rs": "Massa salarial (R$ mil)"})
-    f.add_hline(y=atual.salario_medio_economia.iloc[0], line_dash="dash", line_color="#7F8C8D",
+    f.add_hline(y=atual.salario_medio_economia.iloc[0], line_dash="dash", line_color="#8A8F98",
                 annotation_text="média da economia", annotation_position="bottom right")
     st.plotly_chart(estilo(f, 480), width="stretch")
     nota("Tamanho da bolha = massa salarial anual. Salário médio estimado = salários ÷ (assalariados × 13).")
@@ -44,9 +44,9 @@ import pandas as pd  # noqa: E402
 
 cr = pd.DataFrame(cres).melt(id_vars=["segmento", "area"], var_name="período", value_name="cagr")
 f = px.bar(cr, x="cagr", y="segmento", color="período", barmode="group", orientation="h",
-           color_discrete_sequence=["#AAB7B8", "#117A65"],
+           color_discrete_sequence=["#C9C2B4", "#0E6E66"],
            labels={"cagr": "Crescimento médio anual do pessoal ocupado (%)", "segmento": ""})
-f.add_vline(x=0, line_color="#2C3E50")
+f.add_vline(x=0, line_color="#1B2533")
 ordem = cr[cr["período"] != "2019–2021"].sort_values("cagr").segmento.tolist()
 f.update_yaxes(categoryorder="array", categoryarray=ordem)
 st.plotly_chart(estilo(f, 520), width="stretch")

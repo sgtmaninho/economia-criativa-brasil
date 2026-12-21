@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 
-from utils import (indicadores_rais, rais, rais_total, tem_rais, pct as _pct, nomes, COR_AREA, br, brl, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, indicadores,
+from utils import (ESC_DIV, indicadores_rais, rais, rais_total, tem_rais, pct as _pct, nomes, COR_AREA, br, brl, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, indicadores,
                    marca_quebra, nota, pct)
 
 cabecalho("Perfil Territorial", "Especialização, salários e trajetória da economia criativa em cada UF e município")
@@ -65,7 +65,7 @@ with e:
     seg_l = cri[cri.ano == ano].groupby("segmento").pessoal_ocupado.sum() / a.pessoal_ocupado_total
     bb = filtrar(criativa("brasil"), areas, nucleo).query("ano == @ano").groupby("segmento").pessoal_ocupado.sum() / b.pessoal_ocupado_total
     ql = (seg_l / bb).dropna().rename("QL").reset_index().sort_values("QL")
-    f = px.bar(ql, x="QL", y="segmento", orientation="h", color="QL", color_continuous_scale="RdYlGn",
+    f = px.bar(ql, x="QL", y="segmento", orientation="h", color="QL", color_continuous_scale=ESC_DIV,
                range_color=[0, 2], labels={"segmento": ""})
     f.add_vline(x=1, line_dash="dash")
     st.plotly_chart(estilo(f, 440).update_layout(coloraxis_showscale=False), width="stretch")

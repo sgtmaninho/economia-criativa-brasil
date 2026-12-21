@@ -10,18 +10,36 @@ from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
+import plotly.io as pio
 import streamlit as st
 
 RAIZ = Path(__file__).resolve().parents[1]
 DB = RAIZ / "db" / "obec.db"
 GEO_UF = RAIZ / "data" / "geo" / "brazil-states.geojson"
 
-COR_AREA = {"Consumo": "#1B4F72", "Cultura": "#C0392B", "Mídias": "#D4AC0D", "Tecnologia": "#117A65",
-            "Central": "#117A65", "Periférica": "#D4AC0D", "Ampliação BDNEC": "#95A5A6"}
+# Paleta "Observatório": verde-petróleo, terracota, ocre, azul-marinho, ameixa
+TINTA, PETROLEO, TERRACOTA, OCRE, MARINHO, AMEIXA, CINZA = ("#1B2533", "#0E6E66", "#C2562C", "#D9A21B",
+                                                            "#1D3557", "#6D3B6E", "#9AA3AE")
+COR_AREA = {"Consumo": MARINHO, "Cultura": TERRACOTA, "Mídias": OCRE, "Tecnologia": PETROLEO,
+            "Central": PETROLEO, "Periférica": OCRE, "Ampliação BDNEC": CINZA}
 RECORTES = {"SIIC": "SIIC/IBGE – 72 classes (oficial)", "TODOS": "SIIC + ampliação BDNEC – 77 classes"}
 CLASSIFS = {"SIIC": "Domínios culturais (SIIC)", "BDNEC": "4 áreas criativas (BDNEC)"}
-PALETA = ["#1B4F72", "#C0392B", "#D4AC0D", "#117A65", "#7D3C98", "#CA6F1E",
-          "#2E86C1", "#5D6D7E", "#A93226", "#196F3D", "#6C3483", "#B9770E", "#148F77"]
+PALETA = [PETROLEO, TERRACOTA, OCRE, MARINHO, AMEIXA, "#5B8C5A", "#B5838D", "#3D7EA6", "#8A6A3B",
+          "#2A9D8F", "#E76F51", "#264653", CINZA]
+ESC_SEQ = [[0, "#EEF4F2"], [0.5, "#5FA8A0"], [1, "#0B4F4A"]]            # sequencial (petróleo)
+ESC_DIV = [[0, TERRACOTA], [0.5, "#F4EFE6"], [1, PETROLEO]]             # divergente (abaixo/acima)
+ESC_ROXO = [[0, "#F3EDF3"], [1, AMEIXA]]
+ESC_AZUL = [[0, "#EAF0F7"], [1, MARINHO]]
+
+pio.templates["observatorio"] = go.layout.Template(layout=go.Layout(
+    font=dict(family="Inter, -apple-system, Segoe UI, sans-serif", size=13, color=TINTA),
+    colorway=PALETA, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+    hoverlabel=dict(bgcolor="white", bordercolor="#E4DFD4", font=dict(family="Inter, sans-serif", size=12)),
+    xaxis=dict(showgrid=False, linecolor="#CFC8BA", ticks="outside", tickcolor="#CFC8BA", title=dict(standoff=8)),
+    yaxis=dict(gridcolor="#ECE7DD", zeroline=False, linecolor="rgba(0,0,0,0)"),
+    legend=dict(font=dict(size=12)), colorscale=dict(sequential=ESC_SEQ, diverging=ESC_DIV),
+))
+pio.templates.default = "plotly+observatorio"
 FONTE = "Fonte: IBGE – Cadastro Central de Empresas (CEMPRE). Elaboração: Frente de Dados e Sistematização – OBEC."
 VARS = ["unidades_locais", "pessoal_ocupado", "pessoal_assalariado", "salarios_mil_rs"]
 ANO_QUEBRA = 2022
@@ -233,19 +251,56 @@ def pct(n: float, casas: int = 1, sinal: bool = False) -> str:
 
 # ----------------------------------------------------------------- layout
 CSS = """<style>
-.block-container{padding-top:1.4rem;max-width:1400px}
-div[data-testid="stMetric"]{background:#F8F9F9;border:1px solid #E5E8E8;border-radius:10px;padding:12px 14px}
-div[data-testid="stMetricValue"]{color:#1B4F72;font-size:1.65rem}
-.faixa{background:linear-gradient(90deg,#1B4F72,#117A65);color:#fff;padding:16px 22px;border-radius:12px;margin-bottom:14px}
-.faixa h1{color:#fff;margin:0;font-size:1.65rem;font-weight:700}.faixa p{margin:3px 0 0;opacity:.92}
-.nota{font-size:.78rem;color:#5D6D7E;margin-top:-6px}
-.insight{border-left:4px solid #117A65;background:#F4F6F6;padding:10px 14px;border-radius:6px;margin-bottom:8px}
+.block-container{padding-top:2.2rem;max-width:1360px}
+/* cabeçalho editorial */
+.cab{margin:0 0 1.1rem 0;padding-bottom:1rem;position:relative}
+.cab .sobre{font:600 .72rem/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#C2562C;margin-bottom:.55rem}
+.cab h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:2.35rem;line-height:1.1;margin:0;color:#1B2533;padding:0}
+.cab p{color:#5B6573;font-size:1.02rem;margin:.45rem 0 0;max-width:62rem}
+.cab .barra{display:flex;height:4px;margin-top:1rem;border-radius:4px;overflow:hidden;max-width:220px}
+.cab .barra span{flex:1}
+/* títulos de seção */
+h3{letter-spacing:-.01em}
+h3:after{content:"";display:block;width:36px;height:3px;background:#C2562C;border-radius:3px;margin-top:.35rem}
+/* cartões de indicadores */
+div[data-testid="stMetric"]{background:#FFFFFF;border:1px solid #E4DFD4;border-radius:14px;padding:14px 12px 12px 16px;
+  box-shadow:0 1px 2px rgba(27,37,51,.04);position:relative;overflow:hidden}
+div[data-testid="stMetric"]:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#0E6E66}
+div[data-testid="stMetricLabel"] p{font-size:.8rem;color:#5B6573;font-weight:500}
+div[data-testid="stMetricValue"]{color:#1B2533;font-variant-numeric:tabular-nums}
+/* destaques */
+.insight{border:1px solid #E9DDD3;border-left:4px solid #C2562C;background:#FFFFFF;padding:12px 16px;border-radius:10px;
+  margin-bottom:10px;line-height:1.5;box-shadow:0 1px 2px rgba(27,37,51,.03)}
+.insight b{color:#0B4F4A}
+/* notas de fonte */
+.nota{font-size:.76rem;color:#7A8390;margin-top:-4px;padding-top:6px;border-top:1px dashed #E4DFD4}
+/* gráficos e tabelas em cartões */
+div[data-testid="stPlotlyChart"]{background:#FFFFFF;border:1px solid #EEE9DF;border-radius:14px;padding:6px 6px 0}
+div[data-testid="stDataFrame"]{border-radius:12px;overflow:hidden}
+/* abas */
+button[data-baseweb="tab"] p{font-weight:600}
+/* rodapé */
+.rodape{margin-top:3rem;padding:1.2rem 0 .4rem;border-top:1px solid #E4DFD4;color:#7A8390;font-size:.78rem;line-height:1.6}
+.rodape b{color:#1B2533}
 </style>"""
 
 
-def cabecalho(titulo: str, subtitulo: str = ""):
+def cabecalho(titulo: str, subtitulo: str = "", sobre: str = "Economia Criativa no Brasil · Frente de Dados OBEC"):
     st.markdown(CSS, unsafe_allow_html=True)
-    st.markdown(f"<div class='faixa'><h1>{titulo}</h1><p>{subtitulo}</p></div>", unsafe_allow_html=True)
+    barra = "".join(f"<span style='background:{c}'></span>" for c in (PETROLEO, TERRACOTA, OCRE, MARINHO))
+    st.markdown(f"<div class='cab'><div class='sobre'>{sobre}</div><h1>{titulo}</h1><p>{subtitulo}</p>"
+                f"<div class='barra'>{barra}</div></div>", unsafe_allow_html=True)
+
+
+def rodape():
+    st.markdown(
+        "<div class='rodape'><b>Economia Criativa no Brasil – Banco de Dados Nacional (BDNEC)</b> · versão de trabalho, "
+        "não constitui publicação oficial do OBEC nem do MinC.<br>"
+        "Realização: Frente de Dados e Sistematização – Observatório Celso Furtado (OBEC), TED OBEC · IFB / SEC-MinC · "
+        "Dados: IBGE (CEMPRE, SIIC, PIB dos Municípios, População, IPCA) e MTE (RAIS) · "
+        "Painel, versionamento e publicação: Edvaldo Pinto Maninho Júnior · "
+        "<a href='https://github.com/sgtmaninho/economia-criativa-brasil' target='_blank'>código-fonte</a></div>",
+        unsafe_allow_html=True)
 
 
 def nota(texto: str = FONTE):
@@ -282,18 +337,15 @@ def filtros_laterais(com_ano: bool = True):
 
 
 def estilo(fig: go.Figure, altura: int = 420, legenda_h: bool = True) -> go.Figure:
-    fig.update_layout(height=altura, separators=",.", margin=dict(t=30, b=10, l=10, r=10),
-                      font=dict(family="Source Sans Pro, sans-serif", size=13),
-                      plot_bgcolor="white", hoverlabel=dict(bgcolor="white"))
+    fig.update_layout(template="plotly+observatorio", height=altura, separators=",.",
+                      margin=dict(t=36, b=12, l=12, r=12), bargap=0.25)
     if legenda_h:
-        fig.update_layout(legend=dict(orientation="h", y=-0.18, x=0, title_text=""))
-    fig.update_xaxes(showgrid=False)
-    fig.update_yaxes(gridcolor="#ECF0F1")
+        fig.update_layout(legend=dict(orientation="h", y=-0.2, x=0, title_text=""))
     return fig
 
 
 def marca_quebra(fig: go.Figure) -> go.Figure:
-    fig.add_vline(x=ANO_QUEBRA - 0.5, line_dash="dot", line_color="#7F8C8D")
-    fig.add_annotation(x=ANO_QUEBRA - 0.5, y=1.04, yref="paper", showarrow=False,
-                       text="Nova série CEMPRE", font=dict(size=11, color="#7F8C8D"))
+    fig.add_vline(x=ANO_QUEBRA - 0.5, line_dash="dot", line_color=TERRACOTA, line_width=1.5)
+    fig.add_annotation(x=ANO_QUEBRA - 0.5, y=1.06, yref="paper", showarrow=False,
+                       text="nova série CEMPRE", font=dict(size=11, color=TERRACOTA))
     return fig

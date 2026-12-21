@@ -1,19 +1,19 @@
 import plotly.express as px
 import streamlit as st
 
-from utils import (indicadores_rais, rais, rais_total, tem_rais, br, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, geojson_uf, indicadores,
+from utils import (ESC_AZUL, ESC_DIV, ESC_ROXO, ESC_SEQ, indicadores_rais, rais, rais_total, tem_rais, br, cabecalho, criativa, economia, estilo, filtrar, filtros_laterais, geojson_uf, indicadores,
                    nota, participacao_brasil)
 
 cabecalho("Mapa da Economia Criativa", "Distribuição territorial do emprego, dos salários e da especialização produtiva")
 ano, areas, nucleo = filtros_laterais()
 
 IND = {
-    "Quociente locacional": ("ql", "RdYlGn", 2),
-    "Participação no emprego (%)": ("participacao_emprego", "Teal", 2),
-    "Pessoal ocupado": ("pessoal_ocupado", "Teal", 0),
-    "Ocupados por mil habitantes": ("ocupados_por_mil_hab", "Teal", 1),
-    "Salário médio mensal (R$)": ("salario_medio", "Purples", 0),
-    "Diferencial salarial vs. economia (%)": ("diferencial_salarial", "RdBu", 1),
+    "Quociente locacional": ("ql", ESC_DIV, 2),
+    "Participação no emprego (%)": ("participacao_emprego", ESC_SEQ, 2),
+    "Pessoal ocupado": ("pessoal_ocupado", ESC_SEQ, 0),
+    "Ocupados por mil habitantes": ("ocupados_por_mil_hab", ESC_SEQ, 1),
+    "Salário médio mensal (R$)": ("salario_medio", ESC_ROXO, 0),
+    "Diferencial salarial vs. economia (%)": ("diferencial_salarial", ESC_DIV, 1),
 }
 c1, c2 = st.columns([3, 1])
 nome_ind = c1.radio("Indicador", list(IND), horizontal=True)
@@ -53,9 +53,9 @@ elif tem_rais() and st.radio("Fonte municipal", ["CEMPRE – pessoal ocupado (co
     df = indicadores_rais(r.query("ano == @ano_r"), ["codigo_ibge", "nome_municipio", "sigla_uf", "latitude", "longitude"], tot)
     pbr = 100 * df.vinculos_ativos.sum() / tot.vinculos_ativos.sum()
     df["ql"] = df.participacao_formal / pbr
-    IND_R = {"Quociente locacional": ("ql", "RdYlGn"), "Participação no emprego formal (%)": ("participacao_formal", "Teal"),
-             "Vínculos formais": ("vinculos_ativos", "Teal"), "% mulheres": ("pct_feminino", "Purples"),
-             "% superior completo": ("pct_superior", "Blues"), "Remuneração média": ("remuneracao_media", "Purples")}
+    IND_R = {"Quociente locacional": ("ql", ESC_DIV), "Participação no emprego formal (%)": ("participacao_formal", ESC_SEQ),
+             "Vínculos formais": ("vinculos_ativos", ESC_SEQ), "% mulheres": ("pct_feminino", ESC_ROXO),
+             "% superior completo": ("pct_superior", ESC_AZUL), "Remuneração média": ("remuneracao_media", ESC_ROXO)}
     nome_r = st.radio("Indicador (RAIS)", list(IND_R), horizontal=True)
     campo_r, escala_r = IND_R[nome_r]
     minimo = st.slider("Mostrar municípios com pelo menos N vínculos criativos", 0, 2000, 20, 10)
@@ -92,7 +92,7 @@ else:
                          range_color=[0, 3] if campo == "ql" else None)
     if ver_sigilo and len(sem_dado):
         fig.add_scattermap(lat=sem_dado.latitude, lon=sem_dado.longitude, mode="markers", name="Sem dado (sigilo)",
-                           marker=dict(size=6, color="#95A5A6", opacity=0.8),
+                           marker=dict(size=6, color="#9AA3AE", opacity=0.8),
                            text=sem_dado.nome_municipio + " (" + sem_dado.sigla_uf + "): sem dado – sigilo estatístico",
                            hoverinfo="text")
         fig.update_layout(legend=dict(orientation="h", y=0.02, x=0.01, bgcolor="rgba(255,255,255,0.8)"))

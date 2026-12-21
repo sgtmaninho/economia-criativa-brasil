@@ -2,6 +2,10 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.2.0] – 21/12/2026
+### Alterado
+- Nova identidade visual: tipografia editorial (Fraunces + Inter), paleta própria (petróleo, terracota, ocre, marinho), barra lateral escura com logotipo, cartões de indicadores e gráficos em cartões, tema Plotly "observatorio", rodapé com créditos em todas as páginas.
+
 ## [3.1.1] – 21/12/2026
 ### Alterado
 - Créditos corrigidos: realização da Frente de Dados e Sistematização do OBEC (TED OBEC · IFB / SEC-MinC); extração e revisão dos dados pela equipe da Frente de Dados; painel, versionamento e publicação por Edvaldo Pinto Maninho Júnior.

@@ -1,5 +1,6 @@
 """Ponto de entrada do painel BDNEC.  Execute: streamlit run app/streamlit_app.py"""
 import importlib
+from pathlib import Path
 
 import streamlit as st
 
@@ -8,7 +9,9 @@ import utils
 # Em atualizações a quente (Streamlit Cloud), garante que as páginas usem a versão atual de utils.py
 importlib.reload(utils)
 
-st.set_page_config(page_title="Economia Criativa no Brasil", page_icon="🎭", layout="wide")
+ESTATICO = Path(__file__).parent / "static"
+st.set_page_config(page_title="Economia Criativa no Brasil", page_icon=str(ESTATICO / "icone.svg"), layout="wide")
+st.logo(str(ESTATICO / "logo.svg"), icon_image=str(ESTATICO / "icone.svg"), size="large")
 
 paginas = {
     "Painel": [
@@ -27,3 +30,4 @@ paginas = {
     ],
 }
 st.navigation(paginas).run()
+utils.rodape()

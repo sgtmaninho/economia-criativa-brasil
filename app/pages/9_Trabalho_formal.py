@@ -40,7 +40,7 @@ with e:
     lg = g.melt(id_vars="segmento", value_vars=["pct_feminino", "pct_superior"], var_name="ind", value_name="v")
     lg["ind"] = lg.ind.map({"pct_feminino": "% mulheres", "pct_superior": "% superior completo"})
     f = px.bar(lg, x="v", y="segmento", color="ind", barmode="group", orientation="h",
-               color_discrete_sequence=["#C0392B", "#1B4F72"], labels={"v": "%", "segmento": "", "ind": ""})
+               color_discrete_sequence=["#C2562C", "#1D3557"], labels={"v": "%", "segmento": "", "ind": ""})
     f.update_yaxes(categoryorder="array", categoryarray=g.segmento.tolist())
     st.plotly_chart(estilo(f, 480), width="stretch")
     nota(FONTE_RAIS)
@@ -48,7 +48,7 @@ with d:
     st.subheader(f"Remuneração média por {nomes()['grupo']} ({ano})")
     g = g.sort_values("remuneracao_media")
     f = px.bar(g, x="remuneracao_media", y="segmento", orientation="h", text_auto=",.0f",
-               color_discrete_sequence=["#117A65"],
+               color_discrete_sequence=["#0E6E66"],
                labels={"remuneracao_media": f"Remuneração média mensal ({rotulo_rs()})", "segmento": ""})
     st.plotly_chart(estilo(f, 480, False), width="stretch")
     nota(FONTE_RAIS + f" Valores em {rotulo_rs()}.")
