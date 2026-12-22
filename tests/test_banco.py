@@ -81,3 +81,9 @@ def test_rais_sem_sigilo_e_consistente(con):
     assert n(con, "SELECT COUNT(*) FROM fato_rais_municipio WHERE vinculos_superior > vinculos_ativos") == 0
     assert n(con, """SELECT COUNT(*) FROM (SELECT ano, codigo_ibge, SUM(vinculos_ativos) v FROM fato_rais_municipio GROUP BY 1,2) c
                      JOIN fato_rais_total_municipio t USING(ano, codigo_ibge) WHERE c.v > t.vinculos_ativos""") == 0
+
+
+def test_rais_nao_expoe_salario_individual(con):
+    if n(con, "SELECT COUNT(*) FROM fato_rais_municipio") == 0:
+        pytest.skip("RAIS não carregada")
+    assert n(con, "SELECT COUNT(*) FROM fato_rais_municipio WHERE vinculos_ativos < 3 AND remuneracao_media_rs IS NOT NULL") == 0

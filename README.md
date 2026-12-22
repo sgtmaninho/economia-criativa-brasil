@@ -50,7 +50,7 @@ Fonte: IBGE – Cadastro Central de Empresas (CEMPRE) e SIIC 2013–2024 (Notas 
 | Filtro | Opções |
 |---|---|
 | Recorte de atividades | **SIIC/IBGE – 72 classes (oficial, padrão)** · SIIC + ampliação BDNEC – 77 classes |
-| Classificar por | **Domínios culturais do SIIC (padrão)** · 4 áreas criativas e 13 segmentos (visão alternativa) |
+| Classificar por | **Domínios culturais do SIIC (padrão)** · 4 áreas criativas e 12 segmentos (visão alternativa) |
 | Somente atividades centrais | Usa a classificação central/periférica do IBGE (48 centrais, 24 periféricas) |
 | Valores | **R$ do último ano, corrigidos pelo IPCA (padrão)** · valores correntes |
 

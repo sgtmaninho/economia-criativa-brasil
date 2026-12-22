@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.2.1] – 22/12/2026
+### Corrigido (revisão da coordenação)
+- Territórios: sigilo não vira mais zero nos gráficos de especialização (QL) e trajetória; grupos sob sigilo são listados como "sem dado (sigilo)" e valores parciais marcados como mínimos.
+- RAIS: aviso e gráfico da quebra na escolaridade a partir de 2023 (30,7% → 42,1% com superior completo no recorte SIIC).
+- RAIS: remuneração média suprimida em células com menos de 3 vínculos (inclusive no CSV publicado); médias agregadas ponderadas só pelas células divulgadas.
+- Texto: a visão alternativa tem 12 segmentos (não 13).
+
 ## [3.2.0] – 21/12/2026
 ### Alterado
 - Nova identidade visual: tipografia editorial (Fraunces + Inter), paleta própria (petróleo, terracota, ocre, marinho), barra lateral escura com logotipo, cartões de indicadores e gráficos em cartões, tema Plotly "observatorio", rodapé com créditos em todas as páginas.

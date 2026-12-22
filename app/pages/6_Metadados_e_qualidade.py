@@ -23,7 +23,7 @@ P&D (72.10-0 e 72.20-7) e pesquisa de mercado (73.20-3). Ficam **marcadas e fora
 quando o recorte "SIIC + ampliação" é escolhido.
 
 **Classificações disponíveis:** domínios culturais do SIIC (padrão) ou a visão alternativa em 4 áreas
-(Consumo, Cultura, Mídias, Tecnologia) e 13 segmentos. A tabela de equivalência classe × domínio × área está abaixo e
+(Consumo, Cultura, Mídias, Tecnologia) e 12 segmentos. A tabela de equivalência classe × domínio × área está abaixo e
 em *Downloads*.
 
 #### Indicadores
@@ -62,8 +62,14 @@ crescimento econômico. Por isso o painel marca a quebra nos gráficos e calcula
 | Variáveis extras | Salários, unidades locais | Sexo, escolaridade, remuneração |
 | Anos no painel | 2019–2024 | 2019–2025 |
 
-No município, o painel usa a RAIS para preencher o que o CEMPRE omite por sigilo. A RAIS 2022 teve problemas de
-declaração na transição para o eSocial: interprete a variação daquele ano com cautela.
+No município, o painel usa a RAIS para preencher o que o CEMPRE omite por sigilo. Cuidados com a RAIS:
+
+- **2022:** problemas de declaração na transição para o eSocial – interprete a variação daquele ano com cautela.
+- **Escolaridade a partir de 2023:** o % com superior completo sobe de patamar já na fonte (recorte SIIC: 30,7% em
+  2022 → 42,1% em 2023). Não compare a escolaridade de 2023 em diante com anos anteriores (isso vale também para
+  indicadores derivados, como vínculos criativos com superior completo).
+- **Remuneração de células pequenas:** a remuneração média não é exibida quando a célula (município × atividade × ano)
+  tem menos de 3 vínculos, para não expor o salário de uma pessoa. As médias agregadas consideram só as células divulgadas.
 
 #### Sigilo estatístico
 O IBGE omite valores ("X") quando poucas empresas permitiriam identificar informantes. Para Brasil e UF são usadas as

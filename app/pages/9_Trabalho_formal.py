@@ -53,6 +53,23 @@ with d:
     st.plotly_chart(estilo(f, 480, False), width="stretch")
     nota(FONTE_RAIS + f" Valores em {rotulo_rs()}.")
 
+if ano >= 2023:
+    st.warning("**Escolaridade:** a partir da RAIS 2023, o % com superior completo sobe de patamar já na fonte "
+               "(no recorte SIIC, de 30,7% em 2022 para 42,1% em 2023). Não compare a escolaridade de 2023 em diante "
+               "com anos anteriores.", icon="⚠️")
+
+st.subheader("Escolaridade ao longo do tempo")
+esc = br_.reset_index()[["ano", "pct_superior", "pct_feminino"]].melt(id_vars="ano", var_name="ind", value_name="v")
+esc["ind"] = esc.ind.map({"pct_superior": "% superior completo", "pct_feminino": "% mulheres"})
+f = px.line(esc, x="ano", y="v", color="ind", markers=True, color_discrete_sequence=["#1D3557", "#C2562C"],
+            labels={"v": "%", "ano": "", "ind": ""})
+f.add_vline(x=2022.5, line_dash="dot", line_color="#C2562C", line_width=1.5)
+f.add_annotation(x=2022.5, y=1.06, yref="paper", showarrow=False, text="mudança na escolaridade da RAIS",
+                 font=dict(size=11, color="#C2562C"))
+f.update_xaxes(dtick=1)
+st.plotly_chart(estilo(f, 340), width="stretch")
+nota(FONTE_RAIS + " O salto do % com superior completo entre 2022 e 2023 vem da própria fonte (quebra na série de escolaridade).")
+
 st.subheader("Evolução dos vínculos formais")
 s = r.groupby(["ano", "area"], as_index=False).vinculos_ativos.sum()
 f = px.bar(s, x="ano", y="vinculos_ativos", color="area", color_discrete_map=COR_AREA,

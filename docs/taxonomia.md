@@ -39,7 +39,7 @@ Cada classe tem **um único domínio cultural** e é classificada como:
 Essas classes só entram quando o recorte "SIIC + ampliação" é escolhido, sempre identificadas.
 Em 2024 elas somam cerca de 638 mil ocupados.
 
-## 3. Visão alternativa: 4 áreas e 13 segmentos
+## 3. Visão alternativa: 4 áreas e 12 segmentos
 
 Para comparação com mapeamentos da indústria criativa, cada classe também tem um segmento na visão
 alternativa (Consumo, Cultura, Mídias, Tecnologia). A equivalência completa classe × domínio × área está

@@ -144,12 +144,14 @@ def rais_total() -> pd.DataFrame:
 
 def indicadores_rais(df: pd.DataFrame, chaves: list[str], total: pd.DataFrame | None = None) -> pd.DataFrame:
     """Agrega a RAIS por `chaves`; com `total`, calcula a participação no emprego formal."""
-    df = aplicar_real(df).assign(massa=lambda d: d.remuneracao_media_rs * d.vinculos_ativos)
+    df = aplicar_real(df).assign(massa=lambda d: d.remuneracao_media_rs * d.vinculos_ativos,
+                                 vinc_rem=lambda d: d.vinculos_ativos.where(d.remuneracao_media_rs.notna()))
     g = df.groupby(chaves, as_index=False)[["estabelecimentos", "vinculos_ativos", "vinculos_feminino",
-                                            "vinculos_superior", "massa"]].sum(min_count=1)
+                                            "vinculos_superior", "massa", "vinc_rem"]].sum(min_count=1)
     g["pct_feminino"] = 100 * g.vinculos_feminino / g.vinculos_ativos
     g["pct_superior"] = 100 * g.vinculos_superior / g.vinculos_ativos
-    g["remuneracao_media"] = g.massa / g.vinculos_ativos
+    # média ponderada só sobre células com remuneração divulgada (células com 1–2 vínculos são suprimidas)
+    g["remuneracao_media"] = g.massa / g.vinc_rem
     if total is not None:
         tk = [c for c in chaves if c in total.columns]
         t = total.groupby(tk, as_index=False).vinculos_ativos.sum().rename(columns={"vinculos_ativos": "vinculos_total"})
@@ -177,7 +179,7 @@ def filtrar(df: pd.DataFrame, grupos: list[str] | None = None, centrais: bool = 
     """Aplica recorte (SIIC ou SIIC + ampliação), classificação e filtros.
 
     Na classificação SIIC, `area` passa a ser Central/Periférica/Ampliação e `segmento` o domínio cultural;
-    na classificação BDNEC, mantêm-se as 4 áreas e os 13 segmentos.
+    na classificação BDNEC, mantêm-se as 4 áreas e os 12 segmentos.
     """
     df = df.copy()
     if recorte() == "SIIC":
@@ -319,7 +321,7 @@ def filtros_laterais(com_ano: bool = True):
                       "A ampliação soma 5 classes propostas pelo BDNEC (confecção, calçados, P&D e pesquisa de mercado), "
                       "fora do total oficial.")
         st.radio("Classificar por", list(CLASSIFS), format_func=CLASSIFS.get, key="classif",
-                 help="Domínios culturais do IBGE (padrão) ou a visão alternativa em 4 áreas e 13 segmentos.")
+                 help="Domínios culturais do IBGE (padrão) ou a visão alternativa em 4 áreas e 12 segmentos.")
         base = filtrar(criativa("brasil"))
         if classificacao() == "SIIC":
             grupos = st.multiselect("Domínios culturais", sorted(base.segmento.unique()), placeholder="Todos", key="g_siic")

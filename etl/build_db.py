@@ -92,8 +92,10 @@ def main():
         F_RAIS = "RAIS/MTE – microdados via Base dos Dados (BigQuery)"
         r = pd.read_csv(rais)
         r = r[r.codigo_ibge.isin(mun.codigo_ibge)]
+        r.loc[r.vinculos_ativos < 3, "remuneracao_media_rs"] = None   # não divulga salário de célula com 1–2 vínculos
         gravar(con, r, "fato_rais_municipio", F_RAIS)
         rt = pd.read_csv(PROC / "rais_total_municipio.csv")
+        rt.loc[rt.vinculos_ativos < 3, "remuneracao_media_rs"] = None
         gravar(con, rt[rt.codigo_ibge.isin(mun.codigo_ibge)], "fato_rais_total_municipio", F_RAIS)
 
     org = PROC / "organizacoes.csv"

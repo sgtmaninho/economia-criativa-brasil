@@ -1,3 +1,4 @@
+import pandas as pd
 import plotly.express as px
 import streamlit as st
 
@@ -62,22 +63,45 @@ if tem_rais():
 e, d = st.columns(2)
 with e:
     st.subheader(f"Especialização por {nomes()['grupo']} (QL)")
-    seg_l = cri[cri.ano == ano].groupby("segmento").pessoal_ocupado.sum() / a.pessoal_ocupado_total
+    soma = lambda x: x.sum(min_count=1)  # noqa: E731 – nulo (sigilo) não vira zero
+    seg = cri[cri.ano == ano].groupby("segmento").agg(po=("pessoal_ocupado", soma), sig=("sigilo", "max"))
     bb = filtrar(criativa("brasil"), areas, nucleo).query("ano == @ano").groupby("segmento").pessoal_ocupado.sum() / b.pessoal_ocupado_total
-    ql = (seg_l / bb).dropna().rename("QL").reset_index().sort_values("QL")
-    f = px.bar(ql, x="QL", y="segmento", orientation="h", color="QL", color_continuous_scale=ESC_DIV,
-               range_color=[0, 2], labels={"segmento": ""})
-    f.add_vline(x=1, line_dash="dash")
-    st.plotly_chart(estilo(f, 440).update_layout(coloraxis_showscale=False), width="stretch")
-    nota("QL > 1: o território concentra proporcionalmente mais emprego no segmento do que o Brasil.")
+    seg["QL"] = (seg.po / a.pessoal_ocupado_total) / bb if pd.notna(a.pessoal_ocupado_total) else float("nan")
+    sem_dado = seg[seg.po.isna() & (seg.sig == 1)].index.tolist()
+    parcial = seg[seg.po.notna() & (seg.sig == 1)].index.tolist()
+    ql = seg.dropna(subset=["QL"]).reset_index()
+    ql["rotulo"] = ql.segmento + ql.segmento.isin(parcial).map({True: " *", False: ""})
+    if len(ql):
+        ql = ql.sort_values("QL")
+        f = px.bar(ql, x="QL", y="rotulo", orientation="h", color="QL", color_continuous_scale=ESC_DIV,
+                   range_color=[0, 2], labels={"rotulo": ""})
+        f.add_vline(x=1, line_dash="dash")
+        st.plotly_chart(estilo(f, 440).update_layout(coloraxis_showscale=False), width="stretch")
+    else:
+        st.info("Nenhum domínio com dado divulgado neste recorte: todos estão sob sigilo estatístico no CEMPRE.")
+    txt = "QL > 1: o território concentra proporcionalmente mais emprego no grupo do que o Brasil."
+    if parcial:
+        txt += " * Valor mínimo: parte das atividades do grupo está sob sigilo."
+    if sem_dado:
+        txt += f" Sem dado (sigilo), não exibidos como zero: {', '.join(sem_dado)}."
+    nota(txt)
 with d:
     st.subheader("Trajetória do pessoal ocupado")
-    s = cri.groupby(["ano", "area"], as_index=False).pessoal_ocupado.sum()
-    f = px.bar(s, x="ano", y="pessoal_ocupado", color="area", color_discrete_map=COR_AREA,
+    s = cri.groupby(["ano", "area"], as_index=False).agg(pessoal_ocupado=("pessoal_ocupado", soma), sigilo=("sigilo", "max"))
+    anos_s = cri.groupby("ano").agg(po=("pessoal_ocupado", soma), sig=("sigilo", "max")).reset_index()
+    f = px.bar(s.dropna(subset=["pessoal_ocupado"]), x="ano", y="pessoal_ocupado", color="area", color_discrete_map=COR_AREA,
                labels={"pessoal_ocupado": "Pessoal ocupado", "ano": "", "area": ""})
+    ocultos = anos_s[anos_s.po.isna() & (anos_s.sig == 1)]
+    if len(ocultos):
+        f.add_scatter(x=ocultos.ano, y=[0] * len(ocultos), mode="markers+text", text=["sigilo"] * len(ocultos),
+                      textposition="top center", marker=dict(symbol="x", size=9, color="#9AA3AE"),
+                      name="Sem dado (sigilo)", hoverinfo="skip")
     f.update_xaxes(dtick=1)
     st.plotly_chart(marca_quebra(estilo(f, 440)), width="stretch")
-    nota()
+    nt = "Fonte: IBGE – CEMPRE."
+    if s.sigilo.max() == 1:
+        nt += " Anos ou grupos sob sigilo não aparecem como zero: barras incompletas indicam valor mínimo; ✕ = sem dado (sigilo)."
+    nota(nt)
 
 if escolha == "— toda a UF —":
     st.subheader(f"Municípios de {nome_uf} · {ano}")

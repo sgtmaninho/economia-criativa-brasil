@@ -114,11 +114,14 @@ def main():
         return
 
     df = job.to_dataframe()
+    # Proteção: remuneração não é divulgada quando a célula tem menos de 3 vínculos (evita expor salário individual)
+    df.loc[df.vinculos_ativos < 3, "remuneracao_media_rs"] = None
     saida = RAIZ / "data/processed"
     saida.mkdir(parents=True, exist_ok=True)
     df[df.cnae_classe != "OUTRAS"].to_csv(saida / "rais_criativa_municipio.csv", index=False)
     tot = (df.groupby(["ano", "codigo_ibge"], as_index=False)
-             .agg(estabelecimentos=("estabelecimentos", "sum"), vinculos_ativos=("vinculos_ativos", "sum")))
+             .agg(estabelecimentos=("estabelecimentos", "sum"), vinculos_ativos=("vinculos_ativos", "sum"),
+                  vinculos_feminino=("vinculos_feminino", "sum"), vinculos_superior=("vinculos_superior", "sum")))
     tot.to_csv(saida / "rais_total_municipio.csv", index=False)
     cri = df[df.cnae_classe != "OUTRAS"]
     print(f"RAIS {a.ano_ini}–{fim}: {len(cri):,} linhas criativas · "
